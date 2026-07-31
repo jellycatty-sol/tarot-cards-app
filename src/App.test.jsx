@@ -54,14 +54,14 @@ describe('Fae Deck Tarot', () => {
 
     const openButtonInSpread = (spreadSlotKey) =>
       within(screen.getByTestId(`spread-${spreadSlotKey}`)).getByRole('button', {
-        name: /^Open .+ artwork$/,
+        name: /^Open .+ artwork \((upright|reversed)\)$/,
       })
 
     const cardNameFromOpen = (spreadSlotKey) =>
       openButtonInSpread(spreadSlotKey)
         .getAttribute('aria-label')
         .replace(/^Open /, '')
-        .replace(/ artwork$/, '')
+        .replace(/ artwork \((upright|reversed)\)$/, '')
 
     const pastName = cardNameFromOpen('past')
     const presentName = cardNameFromOpen('present')

@@ -13,24 +13,18 @@ import {
 import { copyToClipboard } from './native.js'
 import { positionBookFor } from './tarotPositionBook.js'
 import { orientationSectionFor } from './tarotGrimoire.js'
+import { assignSpreadOrientations } from './spreadOrientations.js'
 
 /** Must cover longest peer stagger + peer animation (large windows use ~26 cards). */
 const PICK_ROUND_TRANSITION_MS = 1050
 const PICK_ROUND_TRANSITION_REDUCED_MS = 280
-
-/** ~1 in 7 cards reversed on shuffle (was 50%). */
-const REVERSAL_PROBABILITY = 1 / 7
 
 const prefersReducedMotion = () => {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-const createDeck = () =>
-  deck.map((card) => ({
-    ...card,
-    reversed: Math.random() < REVERSAL_PROBABILITY,
-  }))
+const createDeck = () => deck.map((card) => ({ ...card }))
 
 const shuffleCards = (cards) => {
   const next = [...cards]
@@ -76,7 +70,7 @@ function ReadingCard({ card, isSelected, onOpenPicture }) {
   const frontImage = card.localFrontFile ? publicImageUrl(card.localFrontFile) : null
   const showFrontPlaceholder = !card.localFrontFile || (card.localFrontFile && frontBroken)
 
-  const openLabel = `Open ${card.name} artwork`
+  const openLabel = `Open ${card.name} artwork (${card.reversed ? 'reversed' : 'upright'})`
 
   const onOpenKeyDown = (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -86,7 +80,9 @@ function ReadingCard({ card, isSelected, onOpenPicture }) {
   }
 
   return (
-    <article className={`reading-card ${isSelected ? 'reading-card--selected' : ''}`}>
+    <article
+      className={`reading-card ${card.reversed ? 'reading-card--reversed' : ''} ${isSelected ? 'reading-card--selected' : ''}`}
+    >
       <section className="reading-face reading-front">
         <div
           className="reading-front-img-wrap reading-open-hit"
@@ -146,7 +142,9 @@ function CardViewerModal({ viewer, onFlip, onExit }) {
         onClick={onExit}
       />
       <div className="card-viewer-overlay__panel">
-        <div className={`card-viewer-overlay__card ${isIdentity ? 'identity' : ''}`}>
+        <div
+          className={`card-viewer-overlay__card ${isIdentity ? 'identity' : ''} ${card.reversed ? 'card-viewer-overlay__card--reversed' : ''}`}
+        >
           <div className="card-viewer-overlay__card-inner">
             <section className="card-viewer-overlay__face card-viewer-overlay__face--front">
               <div className="card-viewer-overlay__img-wrap">
@@ -241,13 +239,24 @@ function GrimoirePanel({ detailCard, revealedCards, onOpenCard }) {
           <span className="info-panel__label">Keywords</span> {detailCard.keywords.join(', ')}
         </p>
       )}
-      <section className="info-panel__section" aria-labelledby="grimoire-upright-heading">
+      <p className="info-panel__orientation">
+        In this reading, this card appears{' '}
+        <strong>{detailCard.reversed ? 'reversed' : 'upright'}</strong> in the{' '}
+        <strong>{detailCard.spreadSlot.title}</strong> position.
+      </p>
+      <section
+        className={`info-panel__section ${detailCard.reversed ? '' : 'info-panel__section--active'}`}
+        aria-labelledby="grimoire-upright-heading"
+      >
         <h3 className="info-panel__section-head" id="grimoire-upright-heading">
           Upright
         </h3>
         <p className="info-panel__body">{orientationSectionFor(detailCard, false)}</p>
       </section>
-      <section className="info-panel__section" aria-labelledby="grimoire-reversed-heading">
+      <section
+        className={`info-panel__section ${detailCard.reversed ? 'info-panel__section--active' : ''}`}
+        aria-labelledby="grimoire-reversed-heading"
+      >
         <h3 className="info-panel__section-head" id="grimoire-reversed-heading">
           Reversed
         </h3>
@@ -584,10 +593,12 @@ function App() {
                           setExitingPickGlobalIndex(null)
                           setPickGridExiting(false)
                           if (nextSelections.length === picksNeeded) {
-                            const chosen = nextSelections.map((pileIndex, slotIdx) => ({
-                              ...drawPile[pileIndex],
-                              spreadSlot: spreadConfig[slotIdx],
-                            }))
+                            const chosen = assignSpreadOrientations(
+                              nextSelections.map((pileIndex, slotIdx) => ({
+                                ...drawPile[pileIndex],
+                                spreadSlot: spreadConfig[slotIdx],
+                              })),
+                            )
                             setRevealedCards(chosen)
                             setActiveReadingIndex(null)
                             setPhase('revealed')

@@ -919,6 +919,16 @@ button.secondary {
   border-radius: 0.35rem;
 }
 
+.reading-card--reversed .reading-front-img-wrap img,
+.reading-card--reversed .deck-image-placeholder img,
+.card-viewer-overlay__card--reversed .card-viewer-overlay__face--front .card-viewer-overlay__img,
+.card-viewer-overlay__card--reversed
+  .card-viewer-overlay__face--front
+  .deck-image-placeholder
+  img {
+  transform: rotate(180deg);
+}
+
 .reading-card--selected .reading-card-inner {
   box-shadow:
     0 0 0 2px #d8b4fe,
@@ -1272,6 +1282,28 @@ button.secondary {
   font-size: 0.92rem;
   text-align: left;
   text-wrap: pretty;
+}
+
+.info-panel__orientation {
+  margin: 0.55rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #d8c8f8;
+  text-wrap: pretty;
+}
+
+.info-panel__orientation strong {
+  color: #f5e6b8;
+}
+
+.info-panel__section--active .info-panel__section-head {
+  color: #f5e6b8;
+}
+
+.info-panel__section--active {
+  border-left: 2px solid rgb(230 200 120 / 0.75);
+  padding-left: 0.7rem;
+  margin-left: -0.7rem;
 }
 
 .info-panel__empty {
