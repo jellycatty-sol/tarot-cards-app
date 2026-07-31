@@ -75,19 +75,25 @@ In Android Studio: **Build → Generate Signed Bundle / APK**. Use your own keys
 
 App id: `com.jellycattysol.faetarot`
 
-### Download a prebuilt APK from GitHub
+### Download the Android app on your phone (no terminal)
 
-Every push to `main` (and manual runs) trigger the [**Build Android APK**](https://github.com/jellycatty-sol/tarot-cards-app/actions/workflows/android-apk.yml) workflow.
+**Easiest:** open the [**Releases**](https://github.com/jellycatty-sol/tarot-cards-app/releases/latest) page on your phone’s browser, download **`app-debug.apk`**, then open it to install. If Android asks, allow installs from your browser or Files app.
 
-1. Open the workflow run on the **Actions** tab.
+Direct link to the current build: [android-debug-v1.0.0](https://github.com/jellycatty-sol/tarot-cards-app/releases/tag/android-debug-v1.0.0)
+
+### Download from GitHub Actions (optional)
+
+When Actions minutes are available, pushes to `main` also trigger the [**Build Android APK**](https://github.com/jellycatty-sol/tarot-cards-app/actions/workflows/android-apk.yml) workflow.
+
+1. Open a successful workflow run on the **Actions** tab.
 2. Scroll to **Artifacts** and download `digital-fae-tarot-debug`.
-3. Unzip and install `app-debug.apk` on your phone (enable “Install unknown apps” for your browser or file manager if prompted).
+3. Unzip and install `app-debug.apk`.
 
 To build on demand: **Actions → Build Android APK → Run workflow**.
 
-The CI artifact is an unsigned **debug** APK — fine for sideloading. For Play Store release, sign the app with your own keystore in Android Studio.
+The APK is an unsigned **debug** build — fine for sideloading. For Play Store release, sign the app with your own keystore in Android Studio.
 
-If a workflow run fails instantly with **“Actions budget is preventing further use”**, that is a GitHub billing/minutes limit on the repository — not a build error. Build locally with `bash scripts/build-android-apk.sh` instead.
+If a workflow run fails instantly with **“Actions budget is preventing further use”**, use the **Releases** download above instead.
 
 ## Deck & meanings
 
