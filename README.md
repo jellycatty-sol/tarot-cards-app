@@ -25,11 +25,53 @@ Then open the Vite URL (usually [http://localhost:5173](http://localhost:5173)).
 |--------|---------|
 | `npm run dev` | Local development server |
 | `npm run build` | Production build → `dist/` |
+| `npm run build:android` | Web build + sync into `android/` |
+| `npm run android` | Build, sync, open Android Studio |
+| `npm run android:run` | Build, sync, run on device/emulator |
 | `npm run preview` | Preview the production build |
 | `npm test` | Vitest once |
 | `npm run lint` | ESLint |
 
 Serve the built site as a static SPA so `/images/...` paths resolve.
+
+## Android app
+
+This project ships as a native Android app via [Capacitor](https://capacitorjs.com/). The React UI and all card art are bundled into the APK — readings work offline after install (Google Fonts still load from the network when available).
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) 20+
+- [Android Studio](https://developer.android.com/studio) (includes the Android SDK)
+- JDK 17+ (Android Studio usually bundles one)
+
+Set `ANDROID_HOME` if needed, for example:
+
+```bash
+export ANDROID_HOME="$HOME/Android/Sdk"
+export PATH="$PATH:$ANDROID_HOME/platform-tools"
+```
+
+### Build and run on a device or emulator
+
+```bash
+npm install
+npm run android
+```
+
+`npm run android` builds the web app, syncs it into `android/`, and opens the project in Android Studio. From there use **Run ▶** to install on a connected phone or emulator.
+
+Other scripts:
+
+| Script | Purpose |
+|--------|---------|
+| `npm run build:android` | Production web build + `cap sync android` |
+| `npm run android:run` | Build, sync, and launch via CLI (`cap run android`) |
+
+### Release APK / Play Store bundle
+
+In Android Studio: **Build → Generate Signed Bundle / APK**. Use your own keystore for release builds.
+
+App id: `com.jellycattysol.faetarot`
 
 ## Deck & meanings
 

@@ -16,6 +16,14 @@ body {
     radial-gradient(circle at top, #3a2860 0%, #150d28 38%, #070510 100%);
   color: #f6f1ff;
   min-height: 100vh;
+  min-height: 100dvh;
+  padding:
+    env(safe-area-inset-top, 0)
+    env(safe-area-inset-right, 0)
+    env(safe-area-inset-bottom, 0)
+    env(safe-area-inset-left, 0);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
 }
 
 #root {
