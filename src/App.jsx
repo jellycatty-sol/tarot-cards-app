@@ -257,7 +257,7 @@ function GrimoirePanel({ detailCard, revealedCards, onOpenCard, onSelectCard }) 
     <>
       <h2 className="info-panel__title">{detailCard.name}</h2>
       <p className="info-panel__orientation">
-        In this reading, read the &apos;{detailCard.reversed ? 'reversed' : 'upright'}&apos; section.
+        For this reading, read the &apos;{detailCard.reversed ? 'reversed' : 'upright'}&apos; section.
       </p>
       <section className="info-panel__section" aria-labelledby="grimoire-upright-heading">
         <h3 className="info-panel__section-head" id="grimoire-upright-heading">
