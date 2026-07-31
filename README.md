@@ -73,6 +73,18 @@ In Android Studio: **Build → Generate Signed Bundle / APK**. Use your own keys
 
 App id: `com.jellycattysol.faetarot`
 
+### Download a prebuilt APK from GitHub
+
+Every push to `main` (and manual runs) trigger the [**Build Android APK**](https://github.com/jellycatty-sol/tarot-cards-app/actions/workflows/android-apk.yml) workflow.
+
+1. Open the workflow run on the **Actions** tab.
+2. Scroll to **Artifacts** and download `digital-fae-tarot-debug`.
+3. Unzip and install `app-debug.apk` on your phone (enable “Install unknown apps” for your browser or file manager if prompted).
+
+To build on demand: **Actions → Build Android APK → Run workflow**.
+
+The CI artifact is an unsigned **debug** APK — fine for sideloading. For Play Store release, sign the app with your own keystore in Android Studio.
+
 ## Deck & meanings
 
 - Deck data and spreads live in [`src/tarotData.js`](src/tarotData.js). Set `MAJORS_ONLY_DECK` to `true` to ship majors only while art or copy is in progress.
