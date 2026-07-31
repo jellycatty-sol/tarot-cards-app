@@ -114,8 +114,31 @@ function ReadingCard({ card, isSelected, onOpenPicture }) {
 }
 
 function CardViewerModal({ viewer, onFlip, onExit }) {
+  const overlayRef = useRef(null)
   const [frontBroken, setFrontBroken] = useState(false)
   const [identityBroken, setIdentityBroken] = useState(false)
+
+  useEffect(() => {
+    if (!viewer) return undefined
+
+    const overlay = overlayRef.current
+    if (!overlay) return undefined
+
+    const blockPinchZoom = (event) => {
+      if (event.touches.length > 1) event.preventDefault()
+    }
+    const blockGestureZoom = (event) => event.preventDefault()
+
+    overlay.addEventListener('touchmove', blockPinchZoom, { passive: false })
+    overlay.addEventListener('gesturestart', blockGestureZoom)
+    overlay.addEventListener('gesturechange', blockGestureZoom)
+
+    return () => {
+      overlay.removeEventListener('touchmove', blockPinchZoom)
+      overlay.removeEventListener('gesturestart', blockGestureZoom)
+      overlay.removeEventListener('gesturechange', blockGestureZoom)
+    }
+  }, [viewer])
 
   if (!viewer) return null
 
@@ -130,6 +153,7 @@ function CardViewerModal({ viewer, onFlip, onExit }) {
 
   return (
     <div
+      ref={overlayRef}
       className="card-viewer-overlay"
       role="dialog"
       aria-modal="true"
@@ -155,6 +179,7 @@ function CardViewerModal({ viewer, onFlip, onExit }) {
                     src={frontImage}
                     alt={`Fae art for ${card.name}${card.reversed ? ', reversed' : ''}`}
                     className="card-viewer-overlay__img"
+                    draggable={false}
                     onError={() => setFrontBroken(true)}
                     onLoad={() => setFrontBroken(false)}
                   />
@@ -175,6 +200,7 @@ function CardViewerModal({ viewer, onFlip, onExit }) {
                     alt=""
                     aria-hidden
                     className="card-viewer-overlay__img"
+                    draggable={false}
                     onError={() => setIdentityBroken(true)}
                     onLoad={() => setIdentityBroken(false)}
                   />
