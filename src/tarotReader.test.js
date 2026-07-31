@@ -35,12 +35,13 @@ describe('tarotReader', () => {
     expect(text).not.toMatch(/associated with still/i);
   });
 
-  it('weaves position context with reader voice', () => {
+  it('weaves position context without repeating full card guidance', () => {
     const card = deck.find((c) => c.name === 'Three of Cups');
-    const text = positionReaderFor(card, 'present', false);
+    const upright = readerGuidanceFor(card, false);
+    const text = positionReaderFor(card, 'present', false, 'Present');
     expect(text).toMatch(/Present position/i);
-    expect(text).toMatch(/Three of Cups/);
-    expect(text.length).toBeGreaterThan(200);
+    expect(text).toMatch(/Three of Cups upright/i);
+    expect(text).not.toContain(upright);
   });
 
   it('every card has substantive reader guidance without list-stitch patterns', () => {

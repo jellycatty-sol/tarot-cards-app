@@ -259,52 +259,30 @@ function GrimoirePanel({ detailCard, revealedCards, onOpenCard }) {
   return (
     <>
       <h2 className="info-panel__title">{detailCard.name}</h2>
-      {detailCard.keywords?.length > 0 && (
-        <p className="info-panel__keywords">
-          <span className="info-panel__label">Keywords</span> {detailCard.keywords.join(', ')}
-        </p>
-      )}
-      <p className="info-panel__orientation">
-        In this reading, this card appears{' '}
-        <strong>{detailCard.reversed ? 'reversed' : 'upright'}</strong> in the{' '}
-        <strong>{detailCard.spreadSlot.title}</strong> position.
-      </p>
-      <section
-        className="info-panel__section info-panel__section--active"
-        aria-labelledby="grimoire-reading-heading"
-      >
-        <h3 className="info-panel__section-head" id="grimoire-reading-heading">
-          Your reading
-        </h3>
-        <p className="info-panel__body">
-          {readerGuidanceFor(detailCard, detailCard.reversed)}
-        </p>
-      </section>
-      <section className="info-panel__section" aria-labelledby="grimoire-position-heading">
-        <h3 className="info-panel__section-head" id="grimoire-position-heading">
-          In this position
-        </h3>
-        <p className="info-panel__body">
-          {positionReaderFor(detailCard, detailCard.spreadSlot.key, detailCard.reversed)}
-        </p>
-      </section>
-      <section
-        className={`info-panel__section ${detailCard.reversed ? 'info-panel__section--muted' : ''}`}
-        aria-labelledby="grimoire-upright-heading"
-      >
+      <section className="info-panel__section" aria-labelledby="grimoire-upright-heading">
         <h3 className="info-panel__section-head" id="grimoire-upright-heading">
-          If upright
+          Upright
         </h3>
         <p className="info-panel__body">{readerGuidanceFor(detailCard, false)}</p>
       </section>
-      <section
-        className={`info-panel__section ${detailCard.reversed ? '' : 'info-panel__section--muted'}`}
-        aria-labelledby="grimoire-reversed-heading"
-      >
+      <section className="info-panel__section" aria-labelledby="grimoire-reversed-heading">
         <h3 className="info-panel__section-head" id="grimoire-reversed-heading">
-          If reversed
+          Reversed
         </h3>
         <p className="info-panel__body">{readerGuidanceFor(detailCard, true)}</p>
+      </section>
+      <section className="info-panel__section" aria-labelledby="grimoire-position-heading">
+        <h3 className="info-panel__section-head" id="grimoire-position-heading">
+          {detailCard.spreadSlot.title}
+        </h3>
+        <p className="info-panel__body">
+          {positionReaderFor(
+            detailCard,
+            detailCard.spreadSlot.key,
+            detailCard.reversed,
+            detailCard.spreadSlot.title,
+          )}
+        </p>
       </section>
     </>
   )
