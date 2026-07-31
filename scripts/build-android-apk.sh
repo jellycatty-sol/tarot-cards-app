@@ -13,7 +13,7 @@ npm run build:android
 echo "==> Assemble debug APK"
 (
   cd android
-  ./gradlew assembleDebug --no-daemon --stacktrace
+  ./gradlew clean assembleDebug --no-daemon --stacktrace
 )
 
 APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
