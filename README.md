@@ -4,11 +4,10 @@ A full **78-card** fae-themed tarot reading app. Choose a three- or five-card sp
 
 ## Ritual flow
 
-1. Optionally name a question.
-2. Choose **Three cards** (Past · Present · Future) or **Five cards** (cross: Past · Present · Future · Challenge · Likely Outcome).
-3. Shuffle, then pick one card from each exact window of the shuffled deck.
-4. Tap a card to turn it between story art and title/orientation; the grimoire follows the turned card.
-5. Copy the reading as plain text when you want to keep it.
+1. Choose **Three cards** (Past · Present · Future) or **Five cards** (cross: Past · Present · Future · Challenge · Likely Outcome).
+2. Shuffle, then pick one card from each exact window of the shuffled deck.
+3. Tap a card to turn it between story art and title/orientation; the grimoire follows the turned card.
+4. Copy the reading as plain text when you want to keep it.
 
 Cards fall upright or reversed (~1 in 7 reversed). Short plain-English glosses sit above the longer book text; the opposite orientation is collapsed until you open it.
 

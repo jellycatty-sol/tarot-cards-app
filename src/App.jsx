@@ -34,11 +34,8 @@ const shuffleCards = (cards) => {
   return next
 }
 
-const formatReadingShareText = (cards, question) => {
+const formatReadingShareText = (cards) => {
   const lines = ['Digital Fae Tarot — reading']
-  if (question.trim()) {
-    lines.push(`Question: ${question.trim()}`, '')
-  }
   cards.forEach((card) => {
     const orient = card.reversed ? 'reversed' : 'upright'
     const short = card.reversed ? card.reversedMeaning : card.uprightMeaning
@@ -291,7 +288,6 @@ function GrimoirePanel({ detailCard, revealedCards, onOpenCard, onSelectCard }) 
 function App() {
   const [backImageBroken, setBackImageBroken] = useState(false)
   const [spreadSize, setSpreadSize] = useState(3)
-  const [question, setQuestion] = useState('')
   const [phase, setPhase] = useState('setup')
   const [drawPile, setDrawPile] = useState([])
   const [selectedPileIndexes, setSelectedPileIndexes] = useState([])
@@ -395,7 +391,7 @@ function App() {
   }, [shareStatus])
 
   const copyReading = async () => {
-    const text = formatReadingShareText(revealedCards, question)
+    const text = formatReadingShareText(revealedCards)
     try {
       await copyToClipboard(text)
       setShareStatus('Copied')
@@ -422,9 +418,7 @@ function App() {
           <span className="session-top__spacer" aria-hidden="true" />
           <header className="hero hero--compact session-top__hero">
             <h1 className="hero__title">Digital Fae Tarot Deck</h1>
-            <p className="hero__tagline hero__tagline--muted">
-              {question.trim() ? question.trim() : 'The cards are cast'}
-            </p>
+            <p className="hero__tagline hero__tagline--muted">The cards are cast</p>
           </header>
           <div className="session-bar">
             <button type="button" className="secondary btn-reset" onClick={requestNewReading}>
@@ -450,18 +444,6 @@ function App() {
                 Reading layout
               </h2>
               <p className="spread-chooser__sub">How many doors do you open?</p>
-              <label className="question-field">
-                <span className="question-field__label">Optional question</span>
-                <input
-                  type="text"
-                  className="question-field__input"
-                  name="reading-question"
-                  maxLength={160}
-                  placeholder="What do you want the cards to speak to?"
-                  value={question}
-                  onChange={(e) => setQuestion(e.target.value)}
-                />
-              </label>
               <div
                 className="spread-chooser__options"
                 role="radiogroup"
