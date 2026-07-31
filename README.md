@@ -79,7 +79,7 @@ App id: `com.jellycattysol.faetarot`
 
 **Easiest:** open the [**Releases**](https://github.com/jellycatty-sol/tarot-cards-app/releases/latest) page on your phone’s browser, download **`app-debug.apk`**, then open it to install. If Android asks, allow installs from your browser or Files app.
 
-Direct link to the current build: [android-debug-v1.0.6](https://github.com/jellycatty-sol/tarot-cards-app/releases/tag/android-debug-v1.0.6)
+Direct link to the current build: [fae-tarot-mobile-1.0.7](https://github.com/jellycatty-sol/tarot-cards-app/releases/tag/fae-tarot-mobile-1.0.7) — download **`Digital-Fae-Tarot-1.0.7.apk`**
 
 ### Download from GitHub Actions (optional)
 
