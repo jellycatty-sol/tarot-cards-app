@@ -54,11 +54,11 @@ export const MINOR_BOOK_MEANINGS_PART_A = {
   },
   'Queen of Wands': {
     uprightBook: `Traditionally, a dark woman, of the country, friendly, chaste, loving, honorable; well disposed toward a man beside her, or interested in the querent beside a woman; also love of money or solid luck in trade.`,
-    reversedBook: `Reversed: good, thrifty, helpful, useful; in some positions, jealousy, deceit, or unfaithfulness.`,
+    reversedBook: `Reversed: this figure is often read as good, thrifty, helpful, and useful—or, in some positions, jealousy, deceit, or unfaithfulness.`,
   },
   'King of Wands': {
     uprightBook: `Traditionally, a dark man, friendly, of the country, usually married, honest and upright; unexpected inheritance may be near.`,
-    reversedBook: `Reversed: still good, but stern; strict, yet forbearing.`,
+    reversedBook: `Reversed: the figure remains honorable, but stern—strict, yet forbearing.`,
   },
   'Ace of Cups': {
     uprightBook: `Traditionally, the true home of the heart—joy, content, dwelling, nourishment, abundance, fertility; the holy table and happiness there.`,
@@ -109,11 +109,11 @@ export const MINOR_BOOK_MEANINGS_PART_A = {
     reversedBook: `Reversed: trickery, fraud, subtlety, swindle.`,
   },
   'Queen of Cups': {
-    uprightBook: `Traditionally, good fair woman, honest, virtuous, wise.`,
-    reversedBook: `Reversed: dishonest, double-dealing, scandal, vice, a bad woman.`,
+    uprightBook: `Traditionally, this court often describes a good, fair woman who is honest, virtuous, and wise.`,
+    reversedBook: `Reversed: tradition warns of a dishonest, double-dealing woman tied to scandal, vice, or harm.`,
   },
   'King of Cups': {
-    uprightBook: `Traditionally, fair man, of business, law, or religion; responsible, inclined to help; equity, art and science, creative mind.`,
-    reversedBook: `Reversed: dishonest man, double-dealing, roguery, harsh demands, injustice, vice, scandal, heavy loss.`,
+    uprightBook: `Traditionally, this court often describes a fair man of business, law, or religion—responsible, inclined to help; equity, art and science, and a creative mind.`,
+    reversedBook: `Reversed: tradition warns of a dishonest, double-dealing man—harsh demands, injustice, vice, scandal, or heavy loss.`,
   },
 }

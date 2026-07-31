@@ -2,7 +2,7 @@
 export const MINOR_BOOK_MEANINGS_PART_B = {
   'Ace of Swords': {
     uprightBook: `Traditionally, triumph carried to excess, conquest, victory of force—a card of great power in love as in hate. The crown on the blade may mean more than common fortune-telling allows.`,
-    reversedBook: `Reversed: the same energies, but the outcome disastrous; another account adds conception, childbirth, increase, and multiplicity.`,
+    reversedBook: `Reversed: the same energies appear, but the outcome is disastrous; another account adds conception, childbirth, increase, and multiplicity.`,
   },
   'Two of Swords': {
     uprightBook: `Traditionally, conformity and the balance it implies; courage, friendship, affection, gentleness.`,
@@ -18,7 +18,7 @@ export const MINOR_BOOK_MEANINGS_PART_B = {
   },
   'Five of Swords': {
     uprightBook: `Traditionally, degradation, destruction, revocation, infamy, dishonor, loss, and what resembles these.`,
-    reversedBook: `Reversed: the same in kind; burial, last rites, and what follows.`,
+    reversedBook: `Reversed: the same themes in kind—burial, last rites, and what follows.`,
   },
   'Six of Swords': {
     uprightBook: `Traditionally, passage by water, route, envoy; a favorable issue of a matter.`,

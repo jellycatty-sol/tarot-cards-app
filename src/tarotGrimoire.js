@@ -14,54 +14,86 @@ const lowerFirst = (text) => {
   return text.charAt(0).toLowerCase() + text.slice(1)
 }
 
-/** True when the book body is already a full clause, not a noun list. */
-const isAlreadyClause = (text) => {
-  if (/^(readings|two lines|this card|the card|it )\b/i.test(text)) return true
-  const colonAt = text.indexOf(':')
-  const head = colonAt > -1 && colonAt < 70 ? text.slice(0, colonAt) : text.split(/[.!?]/)[0]
-  const firstChunk = head.split(',')[0]
-  return /\b(are|is|was|were|means|warns|shows|suggests|carries|points)\b/i.test(firstChunk)
-}
-
-/** Turn list-like book leads into readable sentence openings. */
-const normalizeBookLead = (book, reversed) => {
+const stripBookPrefixes = (book) => {
   let text = book.trim()
+  let reversed = false
 
   if (/^Reversed,\s*traditionally[,:]?\s*/i.test(text)) {
+    reversed = true
     text = text.replace(/^Reversed,\s*traditionally[,:]?\s*/i, '')
-    return ensureSentence(`Reversed, this card is traditionally associated with ${lowerFirst(text)}`)
-  }
-
-  if (/^Reversed:\s*/i.test(text)) {
+  } else if (/^Reversed:\s*/i.test(text)) {
+    reversed = true
     text = text.replace(/^Reversed:\s*/i, '')
-    return ensureSentence(`Reversed, this card is traditionally associated with ${lowerFirst(text)}`)
-  }
-
-  if (/^Reversed,\s*/i.test(text)) {
+  } else if (/^Reversed,\s*/i.test(text)) {
+    reversed = true
     text = text.replace(/^Reversed,\s*/i, '')
-    if (isAlreadyClause(text)) {
-      return ensureSentence(`Reversed, ${text}`)
-    }
-    return ensureSentence(`Reversed, this card is traditionally associated with ${lowerFirst(text)}`)
-  }
-
-  if (/^Traditionally,\s*/i.test(text)) {
+  } else if (/^Traditionally,\s*/i.test(text)) {
     text = text.replace(/^Traditionally,\s*/i, '')
-    if (isAlreadyClause(text)) {
-      return ensureSentence(`Traditionally, ${text}`)
-    }
-    return ensureSentence(`Traditionally, this card is associated with ${lowerFirst(text)}`)
   }
 
-  if (reversed && !/^Reversed\b/i.test(text)) {
-    return ensureSentence(`Reversed, ${lowerFirst(text)}`)
-  }
-
-  return ensureSentence(text)
+  return { body: text.trim(), reversed }
 }
 
-const majorRoleSentence = (card) =>
-  `As a Major Arcana card, ${card.name} belongs to life's larger patterns—a chapter heading rather than a passing detail.`
+const hasMultipleSentences = (text) => /[.!?]\s+[A-Z“(]/.test(text)
+
+const firstClauseHasVerb = (text) => {
+  const clause = text.split(/[;—]/)[0]
+  return /\b(is|are|was|were|means|warns|shows|names|carries|adds|reads|opens|stands|remains|holds|becomes|may|can|will|has|have|speaks|describes|links|points|stays|appear|warns)\b/i.test(
+    clause,
+  )
+}
+
+const isPersonDescription = (text) =>
+  /^(a |an |fair |good |dark )/i.test(text) ||
+  /\b(man|woman|young man|young woman|querent|married|messenger|student|figure)\b/i.test(
+    text.split(/[;,]/)[0],
+  )
+
+const isCompleteProse = (text) =>
+  hasMultipleSentences(text) ||
+  firstClauseHasVerb(text) ||
+  /^(readings|two lines|this almost|on the face|the meanings|aside from|either way|by one account|the sense stays|the same meanings|tradition warns|often read)/i.test(
+    text,
+  )
+
+const formatReversedBookBody = (body) => {
+  if (isCompleteProse(body)) {
+    return ensureSentence(/^reversed\b/i.test(body) ? body : `Reversed, ${body}`)
+  }
+  if (/^the same\b/i.test(body)) {
+    return ensureSentence(`Reversed, ${lowerFirst(body)}`)
+  }
+  if (isPersonDescription(body)) {
+    return ensureSentence(`Reversed, tradition often describes ${lowerFirst(body)}`)
+  }
+  if (/^the /i.test(body)) {
+    return ensureSentence(`Reversed, tradition reads this card as ${lowerFirst(body)}`)
+  }
+  if (/^(good|bad|wise|kind|mental|forced|common|void|also|another)\b/i.test(body)) {
+    return ensureSentence(`Reversed, tradition may read this as ${lowerFirst(body)}`)
+  }
+  return ensureSentence(`Reversed, tradition links this card with ${lowerFirst(body)}`)
+}
+
+const formatUprightBookBody = (body) => {
+  if (isCompleteProse(body)) {
+    return ensureSentence(/^traditionally\b/i.test(body) ? body : `Traditionally, ${body}`)
+  }
+  if (isPersonDescription(body)) {
+    return ensureSentence(`Traditionally, this card often describes ${lowerFirst(body)}`)
+  }
+  if (/^the /i.test(body)) {
+    return ensureSentence(`Traditionally, this card speaks of ${lowerFirst(body)}`)
+  }
+  return ensureSentence(`Traditionally, this card is linked with ${lowerFirst(body)}`)
+}
+
+const formatBookParagraph = (book, reversed) => {
+  const { body, reversed: bookReversed } = stripBookPrefixes(book)
+  return (reversed ?? bookReversed)
+    ? formatReversedBookBody(body)
+    : formatUprightBookBody(body)
+}
 
 const glossAsSentence = (gloss) => {
   const g = gloss.trim()
@@ -82,25 +114,37 @@ const glossAsSentence = (gloss) => {
   return asClause(g)
 }
 
+const majorRoleSentence = (card) =>
+  `As a Major Arcana card, ${card.name} belongs to life's larger patterns—a chapter heading rather than a passing detail.`
+
+const formatMeaningParagraph = (card, reversed = false) => {
+  const gloss = reversed ? card.reversedMeaning : card.uprightMeaning
+
+  if (card.arcana === 'major') {
+    return `${glossAsSentence(gloss)} ${majorRoleSentence(card)}`
+  }
+
+  const suitMatch = gloss.match(/^(.+?)\.\s+(In [^.]+\.)$/)
+  if (suitMatch) {
+    const [, keywords, suitPart] = suitMatch
+    const kw = ensureSentence(`In a reading it often points to ${lowerFirst(keywords.trim())}`)
+    return `${kw} ${ensureSentence(suitPart.trim())}`
+  }
+
+  return glossAsSentence(gloss)
+}
+
 /**
  * Modern gloss as a full sentence, then major-arcana framing when needed.
  */
-export const rankSuitRoleFor = (card, reversed = false) => {
-  const gloss = reversed ? card.reversedMeaning : card.uprightMeaning
-  const glossSentence = glossAsSentence(gloss)
-
-  if (card.arcana === 'major') {
-    return `${glossSentence} ${majorRoleSentence(card)}`
-  }
-  return glossSentence
-}
+export const rankSuitRoleFor = (card, reversed = false) => formatMeaningParagraph(card, reversed)
 
 export const orientationBookFor = (card, reversed = false) =>
   reversed ? card.reversedBook : card.uprightBook
 
 /** One cohesive upright or reversed paragraph for the grimoire. */
 export const orientationSectionFor = (card, reversed = false) => {
-  const bookParagraph = normalizeBookLead(orientationBookFor(card, reversed), reversed)
-  const roleParagraph = rankSuitRoleFor(card, reversed)
-  return `${bookParagraph} ${roleParagraph}`
+  const bookParagraph = formatBookParagraph(orientationBookFor(card, reversed), reversed)
+  const meaningParagraph = formatMeaningParagraph(card, reversed)
+  return `${bookParagraph} ${meaningParagraph}`
 }
