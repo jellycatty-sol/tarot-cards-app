@@ -87,6 +87,13 @@ describe('Fae Deck Tarot', () => {
     await waitFor(() => {
       expect(within(meaningPanel()).getByRole('heading', { level: 2 })).toHaveTextContent(presentName)
     })
+
+    const firstGrimoireName = within(meaningPanel()).getByRole('heading', { level: 2 }).textContent
+    await user.click(within(meaningPanel()).getByRole('button', { name: /next card meaning/i }))
+    await waitFor(() => {
+      const nextName = within(meaningPanel()).getByRole('heading', { level: 2 }).textContent
+      expect(nextName).not.toBe(firstGrimoireName)
+    })
     },
     16_000,
   )

@@ -1367,6 +1367,20 @@ button.secondary {
   animation: panelNudge 0.35s ease;
 }
 
+.info-panel__nav {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgb(180 150 230 / 0.2);
+}
+
+.info-panel__next {
+  width: 100%;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
 @keyframes panelNudge {
   from {
     opacity: 0.75;

@@ -226,14 +226,14 @@ function CardViewerModal({ viewer, onFlip, onExit }) {
   )
 }
 
-function GrimoirePanel({ detailCard, revealedCards, onOpenCard }) {
+function GrimoirePanel({ detailCard, revealedCards, onOpenCard, onSelectCard }) {
   if (!detailCard) {
     return (
       <>
         <h2 className="info-panel__title">Your reading</h2>
         <p className="info-panel__empty">
-          Tap a card&apos;s picture to open it up close. The grimoire follows whichever card you
-          open.
+          Tap a card&apos;s picture to open it up close, or use <strong>Next</strong> below to walk
+          through each card&apos;s meaning.
         </p>
         <ul className="info-panel__spread-list">
           {revealedCards.map((card, index) => (
@@ -241,7 +241,7 @@ function GrimoirePanel({ detailCard, revealedCards, onOpenCard }) {
               <button
                 type="button"
                 className="info-panel__spread-link"
-                onClick={() => onOpenCard(index)}
+                onClick={() => (onSelectCard ? onSelectCard(index) : onOpenCard(index))}
               >
                 <span className="info-panel__spread-slot">{card.spreadSlot.title}</span>
                 <span className="info-panel__spread-card">
@@ -303,6 +303,7 @@ function App() {
   const [shareStatus, setShareStatus] = useState('')
   const [cardViewer, setCardViewer] = useState(null)
   const pickTimeoutRef = useRef(null)
+  const grimoireRef = useRef(null)
 
   const spreadConfig = spreads[spreadSize]
   const detailCard =
@@ -325,6 +326,24 @@ function App() {
       card: revealedCards[index],
       face,
     })
+  }
+
+  const selectReadingCard = (index) => {
+    setActiveReadingIndex(index)
+    setCardViewer(null)
+  }
+
+  const goToNextReadingCard = () => {
+    if (!revealedCards.length) return
+    const nextIndex =
+      activeReadingIndex === null ? 0 : (activeReadingIndex + 1) % revealedCards.length
+    selectReadingCard(nextIndex)
+    if (typeof grimoireRef.current?.scrollIntoView === 'function') {
+      grimoireRef.current.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        block: 'nearest',
+      })
+    }
   }
 
   const closeCardViewer = () => {
@@ -673,6 +692,7 @@ function App() {
           </div>
 
           <aside
+            ref={grimoireRef}
             key={activeReadingIndex ?? 'none'}
             role="complementary"
             aria-label="Card meaning"
@@ -683,7 +703,22 @@ function App() {
               detailCard={detailCard}
               revealedCards={revealedCards}
               onOpenCard={(index) => openCardViewer(index, 'front')}
+              onSelectCard={selectReadingCard}
             />
+            <div className="info-panel__nav">
+              <button
+                type="button"
+                className="info-panel__next"
+                onClick={goToNextReadingCard}
+                aria-label={
+                  activeReadingIndex === null
+                    ? 'Next card meaning'
+                    : `Next card meaning (${((activeReadingIndex + 1) % revealedCards.length) + 1} of ${revealedCards.length})`
+                }
+              >
+                Next
+              </button>
+            </div>
           </aside>
         </section>
       )}
