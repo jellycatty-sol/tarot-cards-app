@@ -10,6 +10,7 @@ import {
   DECK_SIZE,
   publicImageUrl,
 } from './tarotData'
+import { copyToClipboard } from './native.js'
 
 /** Must cover longest peer stagger + peer animation (large windows use ~26 cards). */
 const PICK_ROUND_TRANSITION_MS = 1050
@@ -291,7 +292,7 @@ function App() {
   const copyReading = async () => {
     const text = formatReadingShareText(revealedCards, question)
     try {
-      await navigator.clipboard.writeText(text)
+      await copyToClipboard(text)
       setShareStatus('Copied')
     } catch {
       setShareStatus('Copy failed')
