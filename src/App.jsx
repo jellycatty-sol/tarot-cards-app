@@ -159,6 +159,59 @@ function ReadingCard({ card, isIdentityFace, isSelected, onFlip }) {
   )
 }
 
+const CARD_PREVIEW_MS = 3000
+
+function CardPreviewOverlay({ preview }) {
+  if (!preview) return null
+
+  const { card, face } = preview
+  const imageUrl =
+    face === 'identity'
+      ? card.localIdentityFile
+        ? publicImageUrl(card.localIdentityFile)
+        : null
+      : card.localFrontFile
+        ? publicImageUrl(card.localFrontFile)
+        : null
+
+  const alt =
+    face === 'identity'
+      ? `${card.name} title art`
+      : `Fae art for ${card.name}${card.reversed ? ', reversed' : ''}`
+
+  return (
+    <div
+      className="card-preview-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${card.name} — ${face === 'identity' ? 'title' : 'story'} art`}
+    >
+      <div className="card-preview-overlay__backdrop" aria-hidden="true" />
+      <figure className="card-preview-overlay__frame">
+        {imageUrl ? (
+          <img src={imageUrl} alt={alt} className="card-preview-overlay__img" />
+        ) : (
+          <DeckImagePlaceholder
+            label={face === 'identity' ? 'Placeholder title art' : 'Placeholder story art'}
+            cardName={card.name}
+          />
+        )}
+        {face === 'identity' && (
+          <figcaption className="card-preview-overlay__caption">
+            <span className="card-preview-overlay__name">{card.name}</span>
+            {card.reversed && <span className="card-preview-overlay__orient">Reversed</span>}
+          </figcaption>
+        )}
+        {face === 'front' && card.reversed && (
+          <figcaption className="card-preview-overlay__caption">
+            <span className="card-preview-overlay__orient">Reversed</span>
+          </figcaption>
+        )}
+      </figure>
+    </div>
+  )
+}
+
 function GrimoirePanel({ detailCard, revealedCards, onOpenCard }) {
   if (!detailCard) {
     return (
@@ -236,7 +289,9 @@ function App() {
   const [pickGridExiting, setPickGridExiting] = useState(false)
   const [exitingPickGlobalIndex, setExitingPickGlobalIndex] = useState(null)
   const [shareStatus, setShareStatus] = useState('')
+  const [cardPreview, setCardPreview] = useState(null)
   const pickTimeoutRef = useRef(null)
+  const cardPreviewTimeoutRef = useRef(null)
 
   const spreadConfig = spreads[spreadSize]
   const detailCard =
@@ -255,8 +310,26 @@ function App() {
     }
   }
 
+  const clearCardPreviewTimeout = () => {
+    if (cardPreviewTimeoutRef.current != null) {
+      window.clearTimeout(cardPreviewTimeoutRef.current)
+      cardPreviewTimeoutRef.current = null
+    }
+  }
+
+  const showCardPreview = (card, face) => {
+    clearCardPreviewTimeout()
+    setCardPreview({ card, face })
+    cardPreviewTimeoutRef.current = window.setTimeout(() => {
+      cardPreviewTimeoutRef.current = null
+      setCardPreview(null)
+    }, CARD_PREVIEW_MS)
+  }
+
   const resetToLanding = () => {
     clearPickTimeout()
+    clearCardPreviewTimeout()
+    setCardPreview(null)
     setPhase('setup')
     setDrawPile([])
     setSelectedPileIndexes([])
@@ -274,7 +347,13 @@ function App() {
     if (ok) resetToLanding()
   }
 
-  useEffect(() => () => clearPickTimeout(), [])
+  useEffect(
+    () => () => {
+      clearPickTimeout()
+      clearCardPreviewTimeout()
+    },
+    [],
+  )
 
   useEffect(() => {
     if (phase !== 'shuffling') return undefined
@@ -580,9 +659,11 @@ function App() {
                       card={card}
                       isIdentityFace={isFlipped}
                       isSelected={isFlipped}
-                      onFlip={() =>
+                      onFlip={() => {
+                        const willShowIdentity = flippedReadingIndex !== index
+                        showCardPreview(card, willShowIdentity ? 'identity' : 'front')
                         setFlippedReadingIndex((current) => (current === index ? null : index))
-                      }
+                      }}
                     />
                   </div>
                 )
@@ -605,6 +686,8 @@ function App() {
           </aside>
         </section>
       )}
+
+      {cardPreview && <CardPreviewOverlay preview={cardPreview} />}
     </main>
   )
 }
