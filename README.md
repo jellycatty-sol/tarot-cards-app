@@ -26,6 +26,7 @@ Then open the Vite URL (usually [http://localhost:5173](http://localhost:5173)).
 | `npm run dev` | Local development server |
 | `npm run build` | Production build → `dist/` |
 | `npm run build:android` | Web build + sync into `android/` |
+| `bash scripts/build-android-apk.sh` | Full debug APK build (same steps as CI) |
 | `npm run android` | Build, sync, open Android Studio |
 | `npm run android:run` | Build, sync, run on device/emulator |
 | `npm run preview` | Preview the production build |
@@ -65,6 +66,7 @@ Other scripts:
 | Script | Purpose |
 |--------|---------|
 | `npm run build:android` | Production web build + `cap sync android` |
+| `bash scripts/build-android-apk.sh` | Full debug APK build (same steps as CI) |
 | `npm run android:run` | Build, sync, and launch via CLI (`cap run android`) |
 
 ### Release APK / Play Store bundle
@@ -84,6 +86,8 @@ Every push to `main` (and manual runs) trigger the [**Build Android APK**](https
 To build on demand: **Actions → Build Android APK → Run workflow**.
 
 The CI artifact is an unsigned **debug** APK — fine for sideloading. For Play Store release, sign the app with your own keystore in Android Studio.
+
+If a workflow run fails instantly with **“Actions budget is preventing further use”**, that is a GitHub billing/minutes limit on the repository — not a build error. Build locally with `bash scripts/build-android-apk.sh` instead.
 
 ## Deck & meanings
 
