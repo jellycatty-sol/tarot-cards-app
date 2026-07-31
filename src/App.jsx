@@ -11,8 +11,7 @@ import {
   publicImageUrl,
 } from './tarotData'
 import { copyToClipboard } from './native.js'
-import { positionBookFor } from './tarotPositionBook.js'
-import { orientationSectionFor } from './tarotGrimoire.js'
+import { readerGuidanceFor, positionReaderFor } from './tarotReader.js'
 import { assignSpreadOrientations } from './spreadOrientations.js'
 
 /** Must cover longest peer stagger + peer animation (large windows use ~26 cards). */
@@ -271,30 +270,41 @@ function GrimoirePanel({ detailCard, revealedCards, onOpenCard }) {
         <strong>{detailCard.spreadSlot.title}</strong> position.
       </p>
       <section
-        className={`info-panel__section ${detailCard.reversed ? '' : 'info-panel__section--active'}`}
-        aria-labelledby="grimoire-upright-heading"
+        className="info-panel__section info-panel__section--active"
+        aria-labelledby="grimoire-reading-heading"
       >
-        <h3 className="info-panel__section-head" id="grimoire-upright-heading">
-          Upright
+        <h3 className="info-panel__section-head" id="grimoire-reading-heading">
+          Your reading
         </h3>
-        <p className="info-panel__body">{orientationSectionFor(detailCard, false)}</p>
-      </section>
-      <section
-        className={`info-panel__section ${detailCard.reversed ? 'info-panel__section--active' : ''}`}
-        aria-labelledby="grimoire-reversed-heading"
-      >
-        <h3 className="info-panel__section-head" id="grimoire-reversed-heading">
-          Reversed
-        </h3>
-        <p className="info-panel__body">{orientationSectionFor(detailCard, true)}</p>
+        <p className="info-panel__body">
+          {readerGuidanceFor(detailCard, detailCard.reversed)}
+        </p>
       </section>
       <section className="info-panel__section" aria-labelledby="grimoire-position-heading">
         <h3 className="info-panel__section-head" id="grimoire-position-heading">
           In this position
         </h3>
         <p className="info-panel__body">
-          {positionBookFor(detailCard.name, detailCard.spreadSlot.key)}
+          {positionReaderFor(detailCard, detailCard.spreadSlot.key, detailCard.reversed)}
         </p>
+      </section>
+      <section
+        className={`info-panel__section ${detailCard.reversed ? 'info-panel__section--muted' : ''}`}
+        aria-labelledby="grimoire-upright-heading"
+      >
+        <h3 className="info-panel__section-head" id="grimoire-upright-heading">
+          If upright
+        </h3>
+        <p className="info-panel__body">{readerGuidanceFor(detailCard, false)}</p>
+      </section>
+      <section
+        className={`info-panel__section ${detailCard.reversed ? '' : 'info-panel__section--muted'}`}
+        aria-labelledby="grimoire-reversed-heading"
+      >
+        <h3 className="info-panel__section-head" id="grimoire-reversed-heading">
+          If reversed
+        </h3>
+        <p className="info-panel__body">{readerGuidanceFor(detailCard, true)}</p>
       </section>
     </>
   )
