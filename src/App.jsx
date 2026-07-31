@@ -12,7 +12,7 @@ import {
 } from './tarotData'
 import { copyToClipboard } from './native.js'
 import { positionBookFor } from './tarotPositionBook.js'
-import { orientationBookFor, rankSuitRoleFor } from './tarotGrimoire.js'
+import { orientationSectionFor } from './tarotGrimoire.js'
 
 /** Must cover longest peer stagger + peer animation (large windows use ~26 cards). */
 const PICK_ROUND_TRANSITION_MS = 1050
@@ -245,15 +245,13 @@ function GrimoirePanel({ detailCard, revealedCards, onOpenCard }) {
         <h3 className="info-panel__section-head" id="grimoire-upright-heading">
           Upright
         </h3>
-        <p className="info-panel__body">{orientationBookFor(detailCard, false)}</p>
-        <p className="info-panel__body info-panel__body--role">{rankSuitRoleFor(detailCard, false)}</p>
+        <p className="info-panel__body">{orientationSectionFor(detailCard, false)}</p>
       </section>
       <section className="info-panel__section" aria-labelledby="grimoire-reversed-heading">
         <h3 className="info-panel__section-head" id="grimoire-reversed-heading">
           Reversed
         </h3>
-        <p className="info-panel__body">{orientationBookFor(detailCard, true)}</p>
-        <p className="info-panel__body info-panel__body--role">{rankSuitRoleFor(detailCard, true)}</p>
+        <p className="info-panel__body">{orientationSectionFor(detailCard, true)}</p>
       </section>
       <section className="info-panel__section" aria-labelledby="grimoire-position-heading">
         <h3 className="info-panel__section-head" id="grimoire-position-heading">

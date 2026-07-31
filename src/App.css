@@ -1274,17 +1274,6 @@ button.secondary {
   text-wrap: pretty;
 }
 
-.info-panel__body + .info-panel__body {
-  margin-top: 0.65rem;
-}
-
-.info-panel__body--role {
-  padding: 0.65rem 0.75rem;
-  border-left: 2px solid rgb(230 200 120 / 0.65);
-  background: rgb(40 28 70 / 0.45);
-  color: #f0e8ff;
-}
-
 .info-panel__empty {
   margin: 0.45rem 0 0;
   font-size: 0.95rem;
