@@ -12,6 +12,7 @@ import {
 } from './tarotData'
 import { copyToClipboard } from './native.js'
 import { positionBookFor } from './tarotPositionBook.js'
+import { orientationBookFor, rankSuitRoleFor } from './tarotGrimoire.js'
 
 /** Must cover longest peer stagger + peer animation (large windows use ~26 cards). */
 const PICK_ROUND_TRANSITION_MS = 1050
@@ -188,14 +189,6 @@ function GrimoirePanel({ detailCard, revealedCards, onOpenCard }) {
     )
   }
 
-  const drawnBook = detailCard.reversed ? detailCard.reversedBook : detailCard.uprightBook
-  const otherBook = detailCard.reversed ? detailCard.uprightBook : detailCard.reversedBook
-  const drawnLabel = detailCard.reversed ? 'Reversed' : 'Upright'
-  const otherLabel = detailCard.reversed ? 'Upright' : 'Reversed'
-  const shortMeaning = detailCard.reversed
-    ? detailCard.reversedMeaning
-    : detailCard.uprightMeaning
-
   return (
     <>
       <h2 className="info-panel__title">{detailCard.name}</h2>
@@ -204,25 +197,21 @@ function GrimoirePanel({ detailCard, revealedCards, onOpenCard }) {
           <span className="info-panel__label">Keywords</span> {detailCard.keywords.join(', ')}
         </p>
       )}
-      <p className="info-panel__context">
-        In this reading, the card appears <strong>{detailCard.reversed ? 'reversed' : 'upright'}</strong>{' '}
-        in the <strong>{detailCard.spreadSlot.title}</strong> position.
-      </p>
-      {shortMeaning && <p className="info-panel__plain">{shortMeaning}</p>}
-      <section className="info-panel__orientation info-panel__orientation--drawn" aria-labelledby="grimoire-drawn-heading">
-        <p className="info-panel__read-hint">Read the {drawnLabel} section</p>
-        <h3 className="info-panel__section-head" id="grimoire-drawn-heading">
-          {drawnLabel}
+      <section className="info-panel__section" aria-labelledby="grimoire-upright-heading">
+        <h3 className="info-panel__section-head" id="grimoire-upright-heading">
+          Upright
         </h3>
-        <p className="info-panel__body">{drawnBook}</p>
+        <p className="info-panel__body">{orientationBookFor(detailCard, false)}</p>
+        <p className="info-panel__body info-panel__body--role">{rankSuitRoleFor(detailCard, false)}</p>
       </section>
-      <section className="info-panel__orientation" aria-labelledby="grimoire-other-heading">
-        <h3 className="info-panel__section-head" id="grimoire-other-heading">
-          {otherLabel}
+      <section className="info-panel__section" aria-labelledby="grimoire-reversed-heading">
+        <h3 className="info-panel__section-head" id="grimoire-reversed-heading">
+          Reversed
         </h3>
-        <p className="info-panel__body">{otherBook}</p>
+        <p className="info-panel__body">{orientationBookFor(detailCard, true)}</p>
+        <p className="info-panel__body info-panel__body--role">{rankSuitRoleFor(detailCard, true)}</p>
       </section>
-      <section className="info-panel__position" aria-labelledby="grimoire-position-heading">
+      <section className="info-panel__section" aria-labelledby="grimoire-position-heading">
         <h3 className="info-panel__section-head" id="grimoire-position-heading">
           In this position
         </h3>
