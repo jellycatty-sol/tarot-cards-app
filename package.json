@@ -11,7 +11,8 @@
     "android:run": "npm run build:android && cap run android",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "generate:position-book": "node scripts/generate-position-book.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.2",

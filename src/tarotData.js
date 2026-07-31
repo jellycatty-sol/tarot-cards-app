@@ -174,56 +174,16 @@ const MINOR_RANKS = [
 
 const STANDARD_SPREADS = {
   3: [
-    {
-      key: 'past',
-      title: 'Past',
-      interpretation:
-        'This card reflects the roots of your current story and it may help you today through awareness of what shaped this moment.',
-    },
-    {
-      key: 'present',
-      title: 'Present',
-      interpretation:
-        'This card reflects your current energy and central situation and it may help you today through clarity on what needs your attention now.',
-    },
-    {
-      key: 'future',
-      title: 'Future',
-      interpretation:
-        'This card reflects the direction ahead on your present path and it may help you today through noticing opportunities and what to watch for.',
-    },
+    { key: 'past', title: 'Past' },
+    { key: 'present', title: 'Present' },
+    { key: 'future', title: 'Future' },
   ],
   5: [
-    {
-      key: 'past',
-      title: 'Past',
-      interpretation:
-        'This card reflects the background of your situation and it may help you today through steadier grounding in what came before.',
-    },
-    {
-      key: 'present',
-      title: 'Present',
-      interpretation:
-        'This card reflects the heart of the matter right now and it may help you today through honest focus on what is central.',
-    },
-    {
-      key: 'future',
-      title: 'Future',
-      interpretation:
-        'This card reflects where your path is heading and it may help you today through clearer sight of what follows if things continue as they are.',
-    },
-    {
-      key: 'challenge',
-      title: 'Challenge',
-      interpretation:
-        'This card reflects the tension or obstacle in play and it may help you today through naming what you must work with to grow.',
-    },
-    {
-      key: 'outcome',
-      title: 'Likely Outcome',
-      interpretation:
-        'This card reflects the likely result of your present choices and it may help you today through realistic expectations about how this could land.',
-    },
+    { key: 'past', title: 'Past' },
+    { key: 'present', title: 'Present' },
+    { key: 'future', title: 'Future' },
+    { key: 'challenge', title: 'Challenge' },
+    { key: 'outcome', title: 'Likely Outcome' },
   ],
 }
 

@@ -11,6 +11,7 @@ import {
   publicImageUrl,
 } from './tarotData'
 import { copyToClipboard } from './native.js'
+import { positionBookFor } from './tarotPositionBook.js'
 
 /** Must cover longest peer stagger + peer animation (large windows use ~26 cards). */
 const PICK_ROUND_TRANSITION_MS = 1050
@@ -208,14 +209,27 @@ function GrimoirePanel({ detailCard, revealedCards, onOpenCard }) {
         in the <strong>{detailCard.spreadSlot.title}</strong> position.
       </p>
       {shortMeaning && <p className="info-panel__plain">{shortMeaning}</p>}
-      <h3 className="info-panel__section-head info-panel__section-head--drawn">{drawnLabel}</h3>
-      <p className="info-panel__body">{drawnBook}</p>
-      <details className="info-panel__other">
-        <summary className="info-panel__section-head info-panel__other-summary">{otherLabel}</summary>
+      <section className="info-panel__orientation info-panel__orientation--drawn" aria-labelledby="grimoire-drawn-heading">
+        <p className="info-panel__read-hint">Read the {drawnLabel} section</p>
+        <h3 className="info-panel__section-head" id="grimoire-drawn-heading">
+          {drawnLabel}
+        </h3>
+        <p className="info-panel__body">{drawnBook}</p>
+      </section>
+      <section className="info-panel__orientation" aria-labelledby="grimoire-other-heading">
+        <h3 className="info-panel__section-head" id="grimoire-other-heading">
+          {otherLabel}
+        </h3>
         <p className="info-panel__body">{otherBook}</p>
-      </details>
-      <h3 className="info-panel__section-head">In this position</h3>
-      <p className="info-panel__body">{detailCard.spreadSlot.interpretation}</p>
+      </section>
+      <section className="info-panel__position" aria-labelledby="grimoire-position-heading">
+        <h3 className="info-panel__section-head" id="grimoire-position-heading">
+          In this position
+        </h3>
+        <p className="info-panel__body">
+          {positionBookFor(detailCard.name, detailCard.spreadSlot.key)}
+        </p>
+      </section>
     </>
   )
 }
