@@ -1,0 +1,12 @@
+---
+description: Make URLs and paths in assistant chat replies clickable via markdown links
+alwaysApply: true
+---
+
+# Clickable links in chat
+
+When including any **URL** (`http://` or `https://`), **documentation link**, or **repo / file path** in a message to the user, format it as a **markdown link** `[label](url)` so the client can render it **clickable**.
+
+- Put the **full** URL inside the link parentheses only: use `[label](https://example.com/full/path)` — no broken or split URLs.
+- For a bare URL, either duplicate as label and target (`[https://example.com](https://example.com)`) or use a short label when it improves clarity.
+- Prefer markdown links over pasting long raw URLs with no link formatting.

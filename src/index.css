@@ -1,0 +1,24 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-size: 1.125rem;
+  line-height: 1.45;
+  background:
+    radial-gradient(ellipse 100% 60% at 50% -15%, rgb(120 80 180 / 0.22), transparent 55%),
+    radial-gradient(circle at 20% 80%, rgb(40 25 70 / 0.45), transparent 45%),
+    radial-gradient(circle at 80% 60%, rgb(30 45 80 / 0.25), transparent 40%),
+    radial-gradient(circle at top, #3a2860 0%, #150d28 38%, #070510 100%);
+  color: #f6f1ff;
+  min-height: 100vh;
+}
+
+#root {
+  max-width: 1200px;
+  margin: 0 auto;
+}
