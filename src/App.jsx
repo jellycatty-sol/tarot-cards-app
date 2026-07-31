@@ -70,144 +70,135 @@ const spreadLayoutClass = {
   5: 'spread-five',
 }
 
-function ReadingCard({ card, isIdentityFace, isSelected, onFlip }) {
+function ReadingCard({ card, isSelected, onOpenPicture }) {
+  const [frontBroken, setFrontBroken] = useState(false)
+
+  const frontImage = card.localFrontFile ? publicImageUrl(card.localFrontFile) : null
+  const showFrontPlaceholder = !card.localFrontFile || (card.localFrontFile && frontBroken)
+
+  const openLabel = `Open ${card.name} artwork`
+
+  const onOpenKeyDown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      onOpenPicture()
+    }
+  }
+
+  return (
+    <article className={`reading-card ${isSelected ? 'reading-card--selected' : ''}`}>
+      <section className="reading-face reading-front">
+        <div
+          className="reading-front-img-wrap reading-open-hit"
+          role="button"
+          tabIndex={0}
+          aria-label={openLabel}
+          onClick={(e) => {
+            e.stopPropagation()
+            onOpenPicture()
+          }}
+          onKeyDown={onOpenKeyDown}
+        >
+          {showFrontPlaceholder ? (
+            <DeckImagePlaceholder label="Placeholder story art" cardName={card.name} />
+          ) : (
+            <img
+              src={frontImage}
+              alt={`Fae art for ${card.name}${card.reversed ? ', reversed' : ''}`}
+              loading="lazy"
+              onError={() => setFrontBroken(true)}
+              onLoad={() => setFrontBroken(false)}
+            />
+          )}
+        </div>
+        {card.reversed && <p className="reversed-mark">REVERSED</p>}
+      </section>
+    </article>
+  )
+}
+
+function CardViewerModal({ viewer, onFlip, onExit }) {
   const [frontBroken, setFrontBroken] = useState(false)
   const [identityBroken, setIdentityBroken] = useState(false)
+
+  if (!viewer) return null
+
+  const { card, face } = viewer
 
   const frontImage = card.localFrontFile ? publicImageUrl(card.localFrontFile) : null
   const identityImage = card.localIdentityFile ? publicImageUrl(card.localIdentityFile) : null
 
   const showFrontPlaceholder = !card.localFrontFile || (card.localFrontFile && frontBroken)
   const showIdentityPlaceholder = !card.localIdentityFile || (card.localIdentityFile && identityBroken)
-
-  const orientation = card.reversed ? 'reversed' : 'upright'
-  const flipLabel = `Flip ${card.name} (${orientation}) between story and title sides`
-
-  const onFrontKeyDown = (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      onFlip()
-    }
-  }
-
-  return (
-    <article
-      className={`reading-card ${isIdentityFace ? 'identity' : ''} ${isSelected ? 'reading-card--selected' : ''}`}
-    >
-      <div className="reading-card-inner">
-        <section className="reading-face reading-front">
-          <div
-            className="reading-front-img-wrap reading-flip-hit"
-            role={isIdentityFace ? undefined : 'button'}
-            tabIndex={isIdentityFace ? -1 : 0}
-            aria-hidden={isIdentityFace}
-            aria-label={isIdentityFace ? undefined : flipLabel}
-            onClick={(e) => {
-              e.stopPropagation()
-              if (!isIdentityFace) onFlip()
-            }}
-            onKeyDown={isIdentityFace ? undefined : onFrontKeyDown}
-          >
-            {showFrontPlaceholder ? (
-              <DeckImagePlaceholder label="Placeholder story art" cardName={card.name} />
-            ) : (
-              <img
-                src={frontImage}
-                alt={`Fae art for ${card.name}${card.reversed ? ', reversed' : ''}`}
-                loading="lazy"
-                onError={() => setFrontBroken(true)}
-                onLoad={() => setFrontBroken(false)}
-              />
-            )}
-          </div>
-          {card.reversed && <p className="reversed-mark">REVERSED</p>}
-        </section>
-        <section className="reading-face reading-identity" aria-label={`${card.name} — name side, ${orientation}`}>
-          <div
-            className="reading-front-img-wrap reading-identity__img reading-flip-hit"
-            role={!isIdentityFace ? undefined : 'button'}
-            tabIndex={!isIdentityFace ? -1 : 0}
-            aria-hidden={!isIdentityFace}
-            aria-label={!isIdentityFace ? undefined : flipLabel}
-            onClick={(e) => {
-              e.stopPropagation()
-              if (isIdentityFace) onFlip()
-            }}
-            onKeyDown={!isIdentityFace ? undefined : onFrontKeyDown}
-          >
-            {showIdentityPlaceholder ? (
-              <DeckImagePlaceholder label="Placeholder title art" cardName={card.name} />
-            ) : (
-              <img
-                src={identityImage}
-                alt=""
-                aria-hidden
-                loading="lazy"
-                onError={() => setIdentityBroken(true)}
-                onLoad={() => setIdentityBroken(false)}
-              />
-            )}
-          </div>
-          <div className="reading-identity__nameplate">
-            <span className="reading-identity__name">{card.name}</span>
-            {card.reversed && <span className="reading-identity__orient">Reversed</span>}
-          </div>
-          {card.reversed && <p className="reversed-mark reversed-mark--identity">REVERSED</p>}
-        </section>
-      </div>
-    </article>
-  )
-}
-
-const CARD_PREVIEW_MS = 3000
-
-function CardPreviewOverlay({ preview }) {
-  if (!preview) return null
-
-  const { card, face } = preview
-  const imageUrl =
-    face === 'identity'
-      ? card.localIdentityFile
-        ? publicImageUrl(card.localIdentityFile)
-        : null
-      : card.localFrontFile
-        ? publicImageUrl(card.localFrontFile)
-        : null
-
-  const alt =
-    face === 'identity'
-      ? `${card.name} title art`
-      : `Fae art for ${card.name}${card.reversed ? ', reversed' : ''}`
+  const isIdentity = face === 'identity'
 
   return (
     <div
-      className="card-preview-overlay"
+      className="card-viewer-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label={`${card.name} — ${face === 'identity' ? 'title' : 'story'} art`}
+      aria-label={`${card.name} card viewer`}
     >
-      <div className="card-preview-overlay__backdrop" aria-hidden="true" />
-      <figure className="card-preview-overlay__frame">
-        {imageUrl ? (
-          <img src={imageUrl} alt={alt} className="card-preview-overlay__img" />
-        ) : (
-          <DeckImagePlaceholder
-            label={face === 'identity' ? 'Placeholder title art' : 'Placeholder story art'}
-            cardName={card.name}
-          />
-        )}
-        {face === 'identity' && (
-          <figcaption className="card-preview-overlay__caption">
-            <span className="card-preview-overlay__name">{card.name}</span>
-            {card.reversed && <span className="card-preview-overlay__orient">Reversed</span>}
-          </figcaption>
-        )}
-        {face === 'front' && card.reversed && (
-          <figcaption className="card-preview-overlay__caption">
-            <span className="card-preview-overlay__orient">Reversed</span>
-          </figcaption>
-        )}
-      </figure>
+      <button
+        type="button"
+        className="card-viewer-overlay__backdrop"
+        aria-label="Close card viewer"
+        onClick={onExit}
+      />
+      <div className="card-viewer-overlay__panel">
+        <div className={`card-viewer-overlay__card ${isIdentity ? 'identity' : ''}`}>
+          <div className="card-viewer-overlay__card-inner">
+            <section className="card-viewer-overlay__face card-viewer-overlay__face--front">
+              <div className="card-viewer-overlay__img-wrap">
+                {showFrontPlaceholder ? (
+                  <DeckImagePlaceholder label="Placeholder story art" cardName={card.name} />
+                ) : (
+                  <img
+                    src={frontImage}
+                    alt={`Fae art for ${card.name}${card.reversed ? ', reversed' : ''}`}
+                    className="card-viewer-overlay__img"
+                    onError={() => setFrontBroken(true)}
+                    onLoad={() => setFrontBroken(false)}
+                  />
+                )}
+              </div>
+              {card.reversed && <p className="reversed-mark">REVERSED</p>}
+            </section>
+            <section
+              className="card-viewer-overlay__face card-viewer-overlay__face--identity"
+              aria-label={`${card.name} — name side`}
+            >
+              <div className="card-viewer-overlay__img-wrap">
+                {showIdentityPlaceholder ? (
+                  <DeckImagePlaceholder label="Placeholder title art" cardName={card.name} />
+                ) : (
+                  <img
+                    src={identityImage}
+                    alt=""
+                    aria-hidden
+                    className="card-viewer-overlay__img"
+                    onError={() => setIdentityBroken(true)}
+                    onLoad={() => setIdentityBroken(false)}
+                  />
+                )}
+              </div>
+              <div className="reading-identity__nameplate">
+                <span className="reading-identity__name">{card.name}</span>
+                {card.reversed && <span className="reading-identity__orient">Reversed</span>}
+              </div>
+              {card.reversed && <p className="reversed-mark reversed-mark--identity">REVERSED</p>}
+            </section>
+          </div>
+        </div>
+        <div className="card-viewer-overlay__actions">
+          <button type="button" className="secondary card-viewer-overlay__flip" onClick={onFlip}>
+            Flip card
+          </button>
+          <button type="button" className="secondary card-viewer-overlay__exit" onClick={onExit}>
+            Exit
+          </button>
+        </div>
+      </div>
     </div>
   )
 }
@@ -218,8 +209,8 @@ function GrimoirePanel({ detailCard, revealedCards, onOpenCard }) {
       <>
         <h2 className="info-panel__title">Your reading</h2>
         <p className="info-panel__empty">
-          Tap a card&apos;s picture to open its meaning. The grimoire follows whichever card is
-          turned.
+          Tap a card&apos;s picture to open it up close. The grimoire follows whichever card you
+          open.
         </p>
         <ul className="info-panel__spread-list">
           {revealedCards.map((card, index) => (
@@ -284,20 +275,17 @@ function App() {
   const [drawPile, setDrawPile] = useState([])
   const [selectedPileIndexes, setSelectedPileIndexes] = useState([])
   const [revealedCards, setRevealedCards] = useState([])
-  /** Index of the card showing its title side; grimoire + highlight follow this. Only one at a time. */
-  const [flippedReadingIndex, setFlippedReadingIndex] = useState(null)
+  /** Index of the card whose meaning is shown in the grimoire. */
+  const [activeReadingIndex, setActiveReadingIndex] = useState(null)
   const [pickGridExiting, setPickGridExiting] = useState(false)
   const [exitingPickGlobalIndex, setExitingPickGlobalIndex] = useState(null)
   const [shareStatus, setShareStatus] = useState('')
-  const [cardPreview, setCardPreview] = useState(null)
+  const [cardViewer, setCardViewer] = useState(null)
   const pickTimeoutRef = useRef(null)
-  const cardPreviewTimeoutRef = useRef(null)
 
   const spreadConfig = spreads[spreadSize]
   const detailCard =
-    phase === 'revealed' && flippedReadingIndex !== null
-      ? revealedCards[flippedReadingIndex]
-      : null
+    phase === 'revealed' && activeReadingIndex !== null ? revealedCards[activeReadingIndex] : null
   const isLanding = phase === 'setup'
 
   const picksNeeded = spreadSize
@@ -310,31 +298,32 @@ function App() {
     }
   }
 
-  const clearCardPreviewTimeout = () => {
-    if (cardPreviewTimeoutRef.current != null) {
-      window.clearTimeout(cardPreviewTimeoutRef.current)
-      cardPreviewTimeoutRef.current = null
-    }
+  const openCardViewer = (index, face = 'front') => {
+    setActiveReadingIndex(index)
+    setCardViewer({
+      card: revealedCards[index],
+      face,
+    })
   }
 
-  const showCardPreview = (card, face) => {
-    clearCardPreviewTimeout()
-    setCardPreview({ card, face })
-    cardPreviewTimeoutRef.current = window.setTimeout(() => {
-      cardPreviewTimeoutRef.current = null
-      setCardPreview(null)
-    }, CARD_PREVIEW_MS)
+  const closeCardViewer = () => {
+    setCardViewer(null)
+  }
+
+  const flipCardViewer = () => {
+    setCardViewer((current) =>
+      current ? { ...current, face: current.face === 'front' ? 'identity' : 'front' } : null,
+    )
   }
 
   const resetToLanding = () => {
     clearPickTimeout()
-    clearCardPreviewTimeout()
-    setCardPreview(null)
+    setCardViewer(null)
     setPhase('setup')
     setDrawPile([])
     setSelectedPileIndexes([])
     setRevealedCards([])
-    setFlippedReadingIndex(null)
+    setActiveReadingIndex(null)
     setPickGridExiting(false)
     setExitingPickGlobalIndex(null)
     setBackImageBroken(false)
@@ -347,13 +336,7 @@ function App() {
     if (ok) resetToLanding()
   }
 
-  useEffect(
-    () => () => {
-      clearPickTimeout()
-      clearCardPreviewTimeout()
-    },
-    [],
-  )
+  useEffect(() => () => clearPickTimeout(), [])
 
   useEffect(() => {
     if (phase !== 'shuffling') return undefined
@@ -485,7 +468,7 @@ function App() {
                   setPhase('shuffling')
                   setSelectedPileIndexes([])
                   setRevealedCards([])
-                  setFlippedReadingIndex(null)
+                  setActiveReadingIndex(null)
                   setPickGridExiting(false)
                   setExitingPickGlobalIndex(null)
                   setDrawPile([])
@@ -608,7 +591,7 @@ function App() {
                               spreadSlot: spreadConfig[slotIdx],
                             }))
                             setRevealedCards(chosen)
-                            setFlippedReadingIndex(null)
+                            setActiveReadingIndex(null)
                             setPhase('revealed')
                           }
                         }, delay)
@@ -633,9 +616,9 @@ function App() {
           <div className="reading-spread">
             <div className="reading-toolbar">
               <p className="reading-hint">
-                <strong>Tap the card picture</strong> to turn it — story art on one side,{' '}
-                <strong>name and orientation</strong> on the other. Only one card stays turned; the
-                grimoire always matches the turned card.
+                <strong>Tap the card picture</strong> to open it up close. Use <strong>Flip card</strong>{' '}
+                to see the name side, and <strong>Exit</strong> when you&apos;re done. The grimoire
+                follows whichever card you open.
               </p>
               <button type="button" className="secondary btn-share" onClick={copyReading}>
                 {shareStatus === 'Copied' ? 'Copied' : 'Copy reading'}
@@ -643,7 +626,7 @@ function App() {
             </div>
             <div className={`spread-layout ${spreadLayoutClass[spreadSize]}`}>
               {revealedCards.map((card, index) => {
-                const isFlipped = flippedReadingIndex === index
+                const isActive = activeReadingIndex === index
                 return (
                   <div
                     className={`spread-slot spread-slot--deal spread-slot--${card.spreadSlot.key}`}
@@ -657,13 +640,8 @@ function App() {
                     <ReadingCard
                       key={`${card.id}-${index}`}
                       card={card}
-                      isIdentityFace={isFlipped}
-                      isSelected={isFlipped}
-                      onFlip={() => {
-                        const willShowIdentity = flippedReadingIndex !== index
-                        showCardPreview(card, willShowIdentity ? 'identity' : 'front')
-                        setFlippedReadingIndex((current) => (current === index ? null : index))
-                      }}
+                      isSelected={isActive}
+                      onOpenPicture={() => openCardViewer(index, 'front')}
                     />
                   </div>
                 )
@@ -672,7 +650,7 @@ function App() {
           </div>
 
           <aside
-            key={flippedReadingIndex ?? 'none'}
+            key={activeReadingIndex ?? 'none'}
             role="complementary"
             aria-label="Card meaning"
             className="info-panel info-panel--live info-panel--guidebook"
@@ -681,13 +659,15 @@ function App() {
             <GrimoirePanel
               detailCard={detailCard}
               revealedCards={revealedCards}
-              onOpenCard={setFlippedReadingIndex}
+              onOpenCard={(index) => openCardViewer(index, 'front')}
             />
           </aside>
         </section>
       )}
 
-      {cardPreview && <CardPreviewOverlay preview={cardPreview} />}
+      {cardViewer && (
+        <CardViewerModal viewer={cardViewer} onFlip={flipCardViewer} onExit={closeCardViewer} />
+      )}
     </main>
   )
 }

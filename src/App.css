@@ -908,12 +908,12 @@ button.secondary {
   perspective: 1000px;
 }
 
-.reading-flip-hit {
+.reading-open-hit {
   cursor: pointer;
   outline: none;
 }
 
-.reading-flip-hit:focus-visible {
+.reading-open-hit:focus-visible {
   outline: 2px solid #c4b5fd;
   outline-offset: 3px;
   border-radius: 0.35rem;
@@ -1058,33 +1058,53 @@ button.secondary {
   z-index: 3;
 }
 
-.card-preview-overlay {
+.card-viewer-overlay {
   position: fixed;
   inset: 0;
   z-index: 1000;
   display: grid;
   place-items: center;
   padding: clamp(1rem, 4vw, 2rem);
-  pointer-events: none;
 }
 
-.card-preview-overlay__backdrop {
+.card-viewer-overlay__backdrop {
   position: absolute;
   inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
   background: rgb(6 4 14 / 0.82);
   backdrop-filter: blur(6px);
-  animation: card-preview-fade-in 220ms ease;
+  cursor: pointer;
+  animation: card-viewer-fade-in 220ms ease;
 }
 
-.card-preview-overlay__frame {
+.card-viewer-overlay__panel {
   position: relative;
   z-index: 1;
-  margin: 0;
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
   width: min(92vw, 28rem);
-  max-height: min(88vh, 42rem);
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
+  animation: card-viewer-pop 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-viewer-overlay__card {
+  width: 100%;
+  perspective: 1200px;
+}
+
+.card-viewer-overlay__card-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.55s ease;
+}
+
+.card-viewer-overlay__card.identity .card-viewer-overlay__card-inner {
+  transform: rotateY(180deg);
+}
+
+.card-viewer-overlay__face {
   border-radius: 1rem;
   overflow: hidden;
   border: 2px solid #c4b5fd;
@@ -1093,61 +1113,56 @@ button.secondary {
     0 24px 80px rgb(0 0 0 / 0.65),
     0 0 48px rgb(196 181 253 / 0.25);
   background: radial-gradient(ellipse at 50% 35%, rgb(35 28 58), rgb(12 8 22));
-  animation: card-preview-pop 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  backface-visibility: hidden;
 }
 
-.card-preview-overlay__img,
-.card-preview-overlay__frame .deck-image-placeholder {
+.card-viewer-overlay__face--front {
+  position: relative;
+}
+
+.card-viewer-overlay__face--identity {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+
+.card-viewer-overlay__img-wrap {
   width: 100%;
   aspect-ratio: 2 / 3;
-  max-height: min(78vh, 36rem);
+  max-height: min(72vh, 34rem);
+  overflow: hidden;
 }
 
-.card-preview-overlay__img {
+.card-viewer-overlay__img,
+.card-viewer-overlay__img-wrap .deck-image-placeholder {
+  width: 100%;
+  height: 100%;
+}
+
+.card-viewer-overlay__img {
   display: block;
   object-fit: contain;
   object-position: center;
 }
 
-.card-preview-overlay__frame .deck-image-placeholder img {
+.card-viewer-overlay__img-wrap .deck-image-placeholder img {
   animation: none;
 }
 
-.card-preview-overlay__caption {
+.card-viewer-overlay__actions {
   display: grid;
-  gap: 0.2rem;
-  padding: 0.65rem 0.85rem 0.8rem;
-  text-align: center;
-  background: linear-gradient(
-    to top,
-    rgb(8 4 18 / 0.98) 0%,
-    rgb(14 8 28 / 0.94) 55%,
-    rgb(22 12 38 / 0.72) 100%
-  );
-  border-top: 1px solid rgb(180 140 60 / 0.45);
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  width: 100%;
 }
 
-.card-preview-overlay__name {
-  font-family: 'Great Vibes', 'Segoe Script', 'Bradley Hand', cursive;
-  font-size: clamp(1.6rem, 5vw, 2.4rem);
-  line-height: 1.1;
-  color: #f8e6a8;
-  text-shadow:
-    0 1px 0 rgb(90 62 18 / 0.95),
-    0 2px 6px rgb(0 0 0 / 0.85),
-    0 0 22px rgb(255 210 120 / 0.45);
+.card-viewer-overlay__flip,
+.card-viewer-overlay__exit {
+  width: 100%;
+  min-height: 2.75rem;
 }
 
-.card-preview-overlay__orient {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #f0a8a8;
-}
-
-@keyframes card-preview-fade-in {
+@keyframes card-viewer-fade-in {
   from {
     opacity: 0;
   }
@@ -1156,7 +1171,7 @@ button.secondary {
   }
 }
 
-@keyframes card-preview-pop {
+@keyframes card-viewer-pop {
   from {
     opacity: 0;
     transform: scale(0.88) translateY(12px);
@@ -1168,9 +1183,11 @@ button.secondary {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card-preview-overlay__backdrop,
-  .card-preview-overlay__frame {
+  .card-viewer-overlay__backdrop,
+  .card-viewer-overlay__panel,
+  .card-viewer-overlay__card-inner {
     animation: none;
+    transition: none;
   }
 }
 

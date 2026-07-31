@@ -10,7 +10,9 @@ function nextPickableCard() {
 }
 
 describe('Fae Deck Tarot', () => {
-  it('3-card spread: shuffle, pick three, spread appears, meaning panel updates', async () => {
+  it(
+    '3-card spread: shuffle, pick three, spread appears, meaning panel updates',
+    async () => {
     const user = userEvent.setup()
     render(<App />)
 
@@ -50,33 +52,44 @@ describe('Fae Deck Tarot', () => {
 
     const meaningPanel = () => screen.getByRole('complementary', { name: /card meaning/i })
 
-    const flipButtonInSpread = (spreadSlotKey) =>
+    const openButtonInSpread = (spreadSlotKey) =>
       within(screen.getByTestId(`spread-${spreadSlotKey}`)).getByRole('button', {
-        name: /Flip .+ between story and title sides/,
+        name: /^Open .+ artwork$/,
       })
 
-    const cardNameFromFlip = (spreadSlotKey) =>
-      flipButtonInSpread(spreadSlotKey)
+    const cardNameFromOpen = (spreadSlotKey) =>
+      openButtonInSpread(spreadSlotKey)
         .getAttribute('aria-label')
-        .replace(/^Flip /, '')
-        .replace(/ \((upright|reversed)\) between story and title sides$/, '')
+        .replace(/^Open /, '')
+        .replace(/ artwork$/, '')
 
-    const pastName = cardNameFromFlip('past')
-    const presentName = cardNameFromFlip('present')
+    const pastName = cardNameFromOpen('past')
+    const presentName = cardNameFromOpen('present')
 
-    await user.click(flipButtonInSpread('past'))
+    await user.click(openButtonInSpread('past'))
+    await waitFor(() => {
+      expect(screen.getByRole('dialog')).toBeInTheDocument()
+    })
     await waitFor(() => {
       expect(within(meaningPanel()).getByRole('heading', { level: 2 })).toHaveTextContent(pastName)
     })
 
-    await user.click(flipButtonInSpread('present'))
+    await user.click(screen.getByRole('button', { name: /^Flip card$/i }))
+    expect(screen.getByTestId('spread-past').querySelector('.reading-card.identity')).toBeFalsy()
+    expect(document.querySelector('.card-viewer-overlay__card.identity')).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: /^Exit$/i }))
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    await user.click(openButtonInSpread('present'))
     await waitFor(() => {
       expect(within(meaningPanel()).getByRole('heading', { level: 2 })).toHaveTextContent(presentName)
     })
-
-    await user.click(flipButtonInSpread('past'))
-    expect(screen.getByTestId('spread-past').querySelector('.reading-card.identity')).toBeTruthy()
-  })
+    },
+    16_000,
+  )
 
   it(
     '5-card spread: after five picks, all five position titles appear in order',
