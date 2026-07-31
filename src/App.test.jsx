@@ -10,6 +10,26 @@ function nextPickableCard() {
 }
 
 describe('Fae Deck Tarot', () => {
+  it('shows exit dialog and returns to spread on go back', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: /shuffle & begin/i }))
+    await waitFor(
+      () => {
+        expect(screen.getByText(/step 1 of 3/i)).toBeInTheDocument()
+      },
+      { timeout: 4000 },
+    )
+
+    await user.click(screen.getByRole('button', { name: /^exit$/i }))
+    expect(screen.getByRole('dialog', { name: /do you want to exit/i })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /no, go back/i }))
+    expect(screen.queryByRole('dialog', { name: /do you want to exit/i })).not.toBeInTheDocument()
+    expect(screen.getByText(/step 1 of 3/i)).toBeInTheDocument()
+  })
+
   it(
     '3-card spread: shuffle, pick three, spread appears, meaning panel updates',
     async () => {
@@ -78,7 +98,7 @@ describe('Fae Deck Tarot', () => {
     expect(screen.getByTestId('spread-past').querySelector('.reading-card.identity')).toBeFalsy()
     expect(document.querySelector('.card-viewer-overlay__card.identity')).toBeTruthy()
 
-    await user.click(screen.getByRole('button', { name: /^Exit$/i }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^Exit$/i }))
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })

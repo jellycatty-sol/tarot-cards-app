@@ -341,12 +341,61 @@ button.secondary:focus-visible {
 .session-bar {
   display: flex;
   justify-content: flex-end;
+  gap: 0.55rem;
   margin-bottom: 0.25rem;
 }
 
-.btn-reset {
+.btn-reset,
+.btn-exit {
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 1rem;
+}
+
+.exit-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgb(6 4 14 / 0.82);
+  backdrop-filter: blur(6px);
+}
+
+.exit-dialog {
+  width: min(92vw, 22rem);
+  padding: 1.25rem 1.1rem 1.1rem;
+  border-radius: 0.9rem;
+  border: 1px solid #6f5b9d;
+  background: linear-gradient(180deg, rgb(42 28 72 / 0.98), rgb(20 12 38 / 0.98));
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.55);
+}
+
+.exit-dialog__title {
+  margin: 0 0 1rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 600;
+  text-align: center;
+  color: #f5eeff;
+}
+
+.exit-dialog__actions {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.exit-dialog__btn {
+  width: 100%;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.exit-dialog__btn--exit {
+  border-color: rgb(180 90 120 / 0.65);
+  background: rgb(48 18 32 / 0.95);
+  color: #ffe8f0;
 }
 
 button {

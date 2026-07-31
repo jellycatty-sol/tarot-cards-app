@@ -30,3 +30,13 @@ export const copyToClipboard = async (text) => {
 
   await navigator.clipboard.writeText(text)
 }
+
+export const exitApplication = async () => {
+  if (isNativeApp()) {
+    const { App } = await import('@capacitor/app')
+    await App.exitApp()
+    return
+  }
+
+  window.close()
+}

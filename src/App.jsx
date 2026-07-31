@@ -10,7 +10,7 @@ import {
   DECK_SIZE,
   publicImageUrl,
 } from './tarotData'
-import { copyToClipboard } from './native.js'
+import { copyToClipboard, exitApplication, isNativeApp } from './native.js'
 import { readerGuidanceFor, positionReaderFor } from './tarotReader.js'
 import { assignSpreadOrientations } from './spreadOrientations.js'
 
@@ -223,6 +223,36 @@ function CardViewerModal({ viewer, onFlip, onExit }) {
   )
 }
 
+function ExitConfirmDialog({ open, onHomepage, onGoBack, onExit }) {
+  if (!open) return null
+
+  return (
+    <div className="exit-dialog-overlay">
+      <div
+        className="exit-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="exit-dialog-title"
+      >
+        <h2 className="exit-dialog__title" id="exit-dialog-title">
+          Do you want to exit?
+        </h2>
+        <div className="exit-dialog__actions">
+          <button type="button" className="secondary exit-dialog__btn" onClick={onGoBack}>
+            No, go back
+          </button>
+          <button type="button" className="secondary exit-dialog__btn" onClick={onHomepage}>
+            No, take me to homepage
+          </button>
+          <button type="button" className="exit-dialog__btn exit-dialog__btn--exit" onClick={onExit}>
+            Exit
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function GrimoirePanel({ detailCard, revealedCards, onOpenCard, onSelectCard }) {
   if (!detailCard) {
     return (
@@ -301,13 +331,19 @@ function App() {
   const [exitingPickGlobalIndex, setExitingPickGlobalIndex] = useState(null)
   const [shareStatus, setShareStatus] = useState('')
   const [cardViewer, setCardViewer] = useState(null)
+  const [exitPromptOpen, setExitPromptOpen] = useState(false)
   const pickTimeoutRef = useRef(null)
   const grimoireRef = useRef(null)
+  const cardViewerRef = useRef(null)
+  const exitPromptOpenRef = useRef(false)
 
   const spreadConfig = spreads[spreadSize]
   const detailCard =
     phase === 'revealed' && activeReadingIndex !== null ? revealedCards[activeReadingIndex] : null
   const isLanding = phase === 'setup'
+
+  cardViewerRef.current = cardViewer
+  exitPromptOpenRef.current = exitPromptOpen
 
   const picksNeeded = spreadSize
   const picksDone = selectedPileIndexes.length === picksNeeded
@@ -375,7 +411,48 @@ function App() {
     if (ok) resetToLanding()
   }
 
+  const openExitPrompt = () => setExitPromptOpen(true)
+
+  const handleExitGoBack = () => {
+    setExitPromptOpen(false)
+  }
+
+  const handleExitHomepage = () => {
+    setExitPromptOpen(false)
+    resetToLanding()
+  }
+
+  const handleExitApp = () => {
+    setExitPromptOpen(false)
+    void exitApplication()
+  }
+
   useEffect(() => () => clearPickTimeout(), [])
+
+  useEffect(() => {
+    if (!isNativeApp()) return undefined
+
+    let listener
+    const setup = async () => {
+      const { App } = await import('@capacitor/app')
+      listener = await App.addListener('backButton', () => {
+        if (cardViewerRef.current) {
+          setCardViewer(null)
+          return
+        }
+        if (exitPromptOpenRef.current) {
+          setExitPromptOpen(false)
+          return
+        }
+        setExitPromptOpen(true)
+      })
+    }
+
+    void setup()
+    return () => {
+      void listener?.remove()
+    }
+  }, [])
 
   useEffect(() => {
     if (phase !== 'shuffling') return undefined
@@ -424,6 +501,9 @@ function App() {
             <p className="hero__tagline hero__tagline--muted">The cards are cast</p>
           </header>
           <div className="session-bar">
+            <button type="button" className="secondary btn-exit" onClick={openExitPrompt}>
+              Exit
+            </button>
             <button type="button" className="secondary btn-reset" onClick={requestNewReading}>
               New reading
             </button>
@@ -711,6 +791,13 @@ function App() {
       {cardViewer && (
         <CardViewerModal viewer={cardViewer} onFlip={flipCardViewer} onExit={closeCardViewer} />
       )}
+
+      <ExitConfirmDialog
+        open={exitPromptOpen}
+        onHomepage={handleExitHomepage}
+        onGoBack={handleExitGoBack}
+        onExit={handleExitApp}
+      />
     </main>
   )
 }
