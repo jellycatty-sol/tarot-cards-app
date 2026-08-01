@@ -174,56 +174,16 @@ const MINOR_RANKS = [
 
 const STANDARD_SPREADS = {
   3: [
-    {
-      key: 'past',
-      title: 'Past',
-      interpretation:
-        'This card reflects the roots of your current story and it may help you today through awareness of what shaped this moment.',
-    },
-    {
-      key: 'present',
-      title: 'Present',
-      interpretation:
-        'This card reflects your current energy and central situation and it may help you today through clarity on what needs your attention now.',
-    },
-    {
-      key: 'future',
-      title: 'Future',
-      interpretation:
-        'This card reflects the direction ahead on your present path and it may help you today through noticing opportunities and what to watch for.',
-    },
+    { key: 'past', title: 'Past' },
+    { key: 'present', title: 'Present' },
+    { key: 'future', title: 'Future' },
   ],
   5: [
-    {
-      key: 'past',
-      title: 'Past',
-      interpretation:
-        'This card reflects the background of your situation and it may help you today through steadier grounding in what came before.',
-    },
-    {
-      key: 'present',
-      title: 'Present',
-      interpretation:
-        'This card reflects the heart of the matter right now and it may help you today through honest focus on what is central.',
-    },
-    {
-      key: 'future',
-      title: 'Future',
-      interpretation:
-        'This card reflects where your path is heading and it may help you today through clearer sight of what follows if things continue as they are.',
-    },
-    {
-      key: 'challenge',
-      title: 'Challenge',
-      interpretation:
-        'This card reflects the tension or obstacle in play and it may help you today through naming what you must work with to grow.',
-    },
-    {
-      key: 'outcome',
-      title: 'Likely Outcome',
-      interpretation:
-        'This card reflects the likely result of your present choices and it may help you today through realistic expectations about how this could land.',
-    },
+    { key: 'past', title: 'Past' },
+    { key: 'present', title: 'Present' },
+    { key: 'future', title: 'Future' },
+    { key: 'challenge', title: 'Challenge' },
+    { key: 'outcome', title: 'Likely Outcome' },
   ],
 }
 
@@ -298,87 +258,87 @@ export const HIDDEN_BACK_LABEL = 'Fae deck'
  * Paths are relative to public/images/. Filenames match your exports (including spelling/case).
  */
 const MAJOR_LOCAL_ART = {
-  'The Fool': { localFrontFile: 'front/the fool.png', localIdentityFile: 'back/the fool backing.png' },
+  'The Fool': { localFrontFile: 'front/the fool.webp', localIdentityFile: 'back/the fool backing.webp' },
   'The Magician': {
-    localFrontFile: 'front/the magician.png',
-    localIdentityFile: 'back/the magician backing.png',
+    localFrontFile: 'front/the magician.webp',
+    localIdentityFile: 'back/the magician backing.webp',
   },
   'The High Priestess': {
-    localFrontFile: 'front/the high priestess.png',
-    localIdentityFile: 'back/the high priestess backing.png',
+    localFrontFile: 'front/the high priestess.webp',
+    localIdentityFile: 'back/the high priestess backing.webp',
   },
   'The Empress': {
-    localFrontFile: 'front/the empress.png',
-    localIdentityFile: 'back/the empress backing.png',
+    localFrontFile: 'front/the empress.webp',
+    localIdentityFile: 'back/the empress backing.webp',
   },
   'The Emperor': {
-    localFrontFile: 'front/the emperor.png',
-    localIdentityFile: 'back/the emperor backing.png',
+    localFrontFile: 'front/the emperor.webp',
+    localIdentityFile: 'back/the emperor backing.webp',
   },
   'The Hierophant': {
-    localFrontFile: 'front/the hierophant.png',
-    localIdentityFile: 'back/the hierophant backing.png',
+    localFrontFile: 'front/the hierophant.webp',
+    localIdentityFile: 'back/the hierophant backing.webp',
   },
   'The Lovers': {
-    localFrontFile: 'front/the lovers.png',
-    localIdentityFile: 'back/the lovers backing.png',
+    localFrontFile: 'front/the lovers.webp',
+    localIdentityFile: 'back/the lovers backing.webp',
   },
   'The Chariot': {
-    localFrontFile: 'front/the chariot.png',
-    localIdentityFile: 'back/the chariot backing.png',
+    localFrontFile: 'front/the chariot.webp',
+    localIdentityFile: 'back/the chariot backing.webp',
   },
-  Strength: { localFrontFile: 'front/strength.png', localIdentityFile: 'back/strength backing.png' },
+  Strength: { localFrontFile: 'front/strength.webp', localIdentityFile: 'back/strength backing.webp' },
   'The Hermit': {
-    localFrontFile: 'front/the hermit.png',
-    localIdentityFile: 'back/the hermit backing.png',
+    localFrontFile: 'front/the hermit.webp',
+    localIdentityFile: 'back/the hermit backing.webp',
   },
   'Wheel of Fortune': {
-    localFrontFile: 'front/the wheel of fortune.png',
-    localIdentityFile: 'back/the wheel of fortune.png',
+    localFrontFile: 'front/the wheel of fortune.webp',
+    localIdentityFile: 'back/the wheel of fortune.webp',
   },
-  Justice: { localFrontFile: 'front/justice.png', localIdentityFile: 'back/justice backing.png' },
+  Justice: { localFrontFile: 'front/justice.webp', localIdentityFile: 'back/justice backing.webp' },
   'The Hanged Man': {
-    localFrontFile: 'front/the hanged man.png',
-    localIdentityFile: 'back/the hanged man backing.png',
+    localFrontFile: 'front/the hanged man.webp',
+    localIdentityFile: 'back/the hanged man backing.webp',
   },
-  Death: { localFrontFile: 'front/death.png', localIdentityFile: 'back/death backing.png' },
+  Death: { localFrontFile: 'front/death.webp', localIdentityFile: 'back/death backing.webp' },
   Temperance: {
-    localFrontFile: 'front/temperance.png',
-    localIdentityFile: 'back/temperance backing.png',
+    localFrontFile: 'front/temperance.webp',
+    localIdentityFile: 'back/temperance backing.webp',
   },
   'The Devil': {
-    localFrontFile: 'front/the devil.png',
-    localIdentityFile: 'back/the devil backing.png',
+    localFrontFile: 'front/the devil.webp',
+    localIdentityFile: 'back/the devil backing.webp',
   },
   'The Tower': {
-    localFrontFile: 'front/the tower.png',
-    localIdentityFile: 'back/the tower backing.png',
+    localFrontFile: 'front/the tower.webp',
+    localIdentityFile: 'back/the tower backing.webp',
   },
   'The Star': {
-    localFrontFile: 'front/the star.png',
-    localIdentityFile: 'back/the star backing.png',
+    localFrontFile: 'front/the star.webp',
+    localIdentityFile: 'back/the star backing.webp',
   },
-  'The Moon': { localFrontFile: 'front/the moon.png', localIdentityFile: 'back/the moon backing.png' },
-  'The Sun': { localFrontFile: 'front/the sun.png', localIdentityFile: 'back/the sun backing.png' },
+  'The Moon': { localFrontFile: 'front/the moon.webp', localIdentityFile: 'back/the moon backing.webp' },
+  'The Sun': { localFrontFile: 'front/the sun.webp', localIdentityFile: 'back/the sun backing.webp' },
   Judgement: {
-    localFrontFile: 'front/judgement.png',
-    localIdentityFile: 'back/judgement backing.png',
+    localFrontFile: 'front/judgement.webp',
+    localIdentityFile: 'back/judgement backing.webp',
   },
   'The World': {
-    localFrontFile: 'front/the world.png',
-    localIdentityFile: 'back/the world backing.png',
+    localFrontFile: 'front/the world.webp',
+    localIdentityFile: 'back/the world backing.webp',
   },
 }
 
 /** One title/identity back per suit for every minor in that suit — public/images/back/. */
 const MINOR_SUIT_IDENTITY_FILE = {
-  Wands: 'back/wands backing.png',
-  Cups: 'back/cups backing.png',
-  Swords: 'back/swords backing.png',
-  Pentacles: 'back/pentacles backing.png',
+  Wands: 'back/wands backing.webp',
+  Cups: 'back/cups backing.webp',
+  Swords: 'back/swords backing.webp',
+  Pentacles: 'back/pentacles backing.webp',
 }
 
-/** Matches filenames like front/wands/ace of wands.png, front/cups/10 of cups.png. */
+/** Matches filenames like front/wands/ace of wands.webp, front/cups/10 of cups.webp. */
 const MINOR_RANK_FILENAME = {
   Ace: 'ace',
   Two: '2',
@@ -398,11 +358,11 @@ const MINOR_RANK_FILENAME = {
 
 const minorFrontRelativePath = (rank, suit) => {
   const folder = suit.toLowerCase()
-  return `front/${folder}/${MINOR_RANK_FILENAME[rank]} of ${folder}.png`
+  return `front/${folder}/${MINOR_RANK_FILENAME[rank]} of ${folder}.webp`
 }
 
 /** Shared pile / placeholder back — public/images/back/ */
-export const HIDDEN_BACK_IMAGE_FILE = 'back/Fae tarot deck initial backing 3goddess.png'
+export const HIDDEN_BACK_IMAGE_FILE = 'back/Fae tarot deck initial backing 3goddess.webp'
 
 export const hiddenBackImageUrl = publicImageUrl(HIDDEN_BACK_IMAGE_FILE)
 

@@ -10,25 +10,20 @@ import {
   DECK_SIZE,
   publicImageUrl,
 } from './tarotData'
-import { copyToClipboard } from './native.js'
+import { copyToClipboard, exitApplication, isNativeApp } from './native.js'
+import { readerGuidanceFor, positionReaderFor } from './tarotReader.js'
+import { assignSpreadOrientations } from './spreadOrientations.js'
 
 /** Must cover longest peer stagger + peer animation (large windows use ~26 cards). */
 const PICK_ROUND_TRANSITION_MS = 1050
 const PICK_ROUND_TRANSITION_REDUCED_MS = 280
-
-/** ~1 in 7 cards reversed on shuffle (was 50%). */
-const REVERSAL_PROBABILITY = 1 / 7
 
 const prefersReducedMotion = () => {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-const createDeck = () =>
-  deck.map((card) => ({
-    ...card,
-    reversed: Math.random() < REVERSAL_PROBABILITY,
-  }))
+const createDeck = () => deck.map((card) => ({ ...card }))
 
 const shuffleCards = (cards) => {
   const next = [...cards]
@@ -39,11 +34,8 @@ const shuffleCards = (cards) => {
   return next
 }
 
-const formatReadingShareText = (cards, question) => {
+const formatReadingShareText = (cards) => {
   const lines = ['Digital Fae Tarot — reading']
-  if (question.trim()) {
-    lines.push(`Question: ${question.trim()}`, '')
-  }
   cards.forEach((card) => {
     const orient = card.reversed ? 'reversed' : 'upright'
     const short = card.reversed ? card.reversedMeaning : card.uprightMeaning
@@ -68,103 +60,207 @@ const spreadLayoutClass = {
   5: 'spread-five',
 }
 
-function ReadingCard({ card, isIdentityFace, isSelected, onFlip }) {
+function ReadingCard({ card, isSelected, onOpenPicture }) {
+  const [frontBroken, setFrontBroken] = useState(false)
+
+  const frontImage = card.localFrontFile ? publicImageUrl(card.localFrontFile) : null
+  const showFrontPlaceholder = !card.localFrontFile || (card.localFrontFile && frontBroken)
+
+  const openLabel = `Open ${card.name} artwork (${card.reversed ? 'reversed' : 'upright'})`
+
+  const onOpenKeyDown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      onOpenPicture()
+    }
+  }
+
+  return (
+    <article
+      className={`reading-card ${card.reversed ? 'reading-card--reversed' : ''} ${isSelected ? 'reading-card--selected' : ''}`}
+    >
+      <section className="reading-face reading-front">
+        <div
+          className="reading-front-img-wrap reading-open-hit"
+          role="button"
+          tabIndex={0}
+          aria-label={openLabel}
+          onClick={(e) => {
+            e.stopPropagation()
+            onOpenPicture()
+          }}
+          onKeyDown={onOpenKeyDown}
+        >
+          {showFrontPlaceholder ? (
+            <DeckImagePlaceholder label="Placeholder story art" cardName={card.name} />
+          ) : (
+            <img
+              src={frontImage}
+              alt={`Fae art for ${card.name}${card.reversed ? ', reversed' : ''}`}
+              loading="lazy"
+              onError={() => setFrontBroken(true)}
+              onLoad={() => setFrontBroken(false)}
+            />
+          )}
+        </div>
+        {card.reversed && <p className="reversed-mark">REVERSED</p>}
+      </section>
+    </article>
+  )
+}
+
+function CardViewerModal({ viewer, onFlip, onExit }) {
+  const overlayRef = useRef(null)
   const [frontBroken, setFrontBroken] = useState(false)
   const [identityBroken, setIdentityBroken] = useState(false)
+
+  useEffect(() => {
+    if (!viewer) return undefined
+
+    const overlay = overlayRef.current
+    if (!overlay) return undefined
+
+    const blockPinchZoom = (event) => {
+      if (event.touches.length > 1) event.preventDefault()
+    }
+    const blockGestureZoom = (event) => event.preventDefault()
+
+    overlay.addEventListener('touchmove', blockPinchZoom, { passive: false })
+    overlay.addEventListener('gesturestart', blockGestureZoom)
+    overlay.addEventListener('gesturechange', blockGestureZoom)
+
+    return () => {
+      overlay.removeEventListener('touchmove', blockPinchZoom)
+      overlay.removeEventListener('gesturestart', blockGestureZoom)
+      overlay.removeEventListener('gesturechange', blockGestureZoom)
+    }
+  }, [viewer])
+
+  if (!viewer) return null
+
+  const { card, face } = viewer
 
   const frontImage = card.localFrontFile ? publicImageUrl(card.localFrontFile) : null
   const identityImage = card.localIdentityFile ? publicImageUrl(card.localIdentityFile) : null
 
   const showFrontPlaceholder = !card.localFrontFile || (card.localFrontFile && frontBroken)
   const showIdentityPlaceholder = !card.localIdentityFile || (card.localIdentityFile && identityBroken)
-
-  const orientation = card.reversed ? 'reversed' : 'upright'
-  const flipLabel = `Flip ${card.name} (${orientation}) between story and title sides`
-
-  const onFrontKeyDown = (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      onFlip()
-    }
-  }
+  const isIdentity = face === 'identity'
 
   return (
-    <article
-      className={`reading-card ${isIdentityFace ? 'identity' : ''} ${isSelected ? 'reading-card--selected' : ''}`}
+    <div
+      ref={overlayRef}
+      className="card-viewer-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${card.name} card viewer`}
     >
-      <div className="reading-card-inner">
-        <section className="reading-face reading-front">
-          <div
-            className="reading-front-img-wrap reading-flip-hit"
-            role={isIdentityFace ? undefined : 'button'}
-            tabIndex={isIdentityFace ? -1 : 0}
-            aria-hidden={isIdentityFace}
-            aria-label={isIdentityFace ? undefined : flipLabel}
-            onClick={(e) => {
-              e.stopPropagation()
-              if (!isIdentityFace) onFlip()
-            }}
-            onKeyDown={isIdentityFace ? undefined : onFrontKeyDown}
-          >
-            {showFrontPlaceholder ? (
-              <DeckImagePlaceholder label="Placeholder story art" cardName={card.name} />
-            ) : (
-              <img
-                src={frontImage}
-                alt={`Fae art for ${card.name}${card.reversed ? ', reversed' : ''}`}
-                loading="lazy"
-                onError={() => setFrontBroken(true)}
-                onLoad={() => setFrontBroken(false)}
-              />
-            )}
+      <button
+        type="button"
+        className="card-viewer-overlay__backdrop"
+        aria-label="Close card viewer"
+        onClick={onExit}
+      />
+      <div className="card-viewer-overlay__panel">
+        <div
+          className={`card-viewer-overlay__card ${isIdentity ? 'identity' : ''} ${card.reversed ? 'card-viewer-overlay__card--reversed' : ''}`}
+        >
+          <div className="card-viewer-overlay__card-inner">
+            <section className="card-viewer-overlay__face card-viewer-overlay__face--front">
+              <div className="card-viewer-overlay__img-wrap">
+                {showFrontPlaceholder ? (
+                  <DeckImagePlaceholder label="Placeholder story art" cardName={card.name} />
+                ) : (
+                  <img
+                    src={frontImage}
+                    alt={`Fae art for ${card.name}${card.reversed ? ', reversed' : ''}`}
+                    className="card-viewer-overlay__img"
+                    draggable={false}
+                    onError={() => setFrontBroken(true)}
+                    onLoad={() => setFrontBroken(false)}
+                  />
+                )}
+              </div>
+              {card.reversed && <p className="reversed-mark">REVERSED</p>}
+            </section>
+            <section
+              className="card-viewer-overlay__face card-viewer-overlay__face--identity"
+              aria-label={`${card.name} — name side`}
+            >
+              <div className="card-viewer-overlay__img-wrap">
+                {showIdentityPlaceholder ? (
+                  <DeckImagePlaceholder label="Placeholder title art" cardName={card.name} />
+                ) : (
+                  <img
+                    src={identityImage}
+                    alt=""
+                    aria-hidden
+                    className="card-viewer-overlay__img"
+                    draggable={false}
+                    onError={() => setIdentityBroken(true)}
+                    onLoad={() => setIdentityBroken(false)}
+                  />
+                )}
+              </div>
+              <div className="reading-identity__nameplate">
+                <span className="reading-identity__name">{card.name}</span>
+                {card.reversed && <span className="reading-identity__orient">Reversed</span>}
+              </div>
+              {card.reversed && <p className="reversed-mark reversed-mark--identity">REVERSED</p>}
+            </section>
           </div>
-          {card.reversed && <p className="reversed-mark">REVERSED</p>}
-        </section>
-        <section className="reading-face reading-identity" aria-label={`${card.name} — name side, ${orientation}`}>
-          <div
-            className="reading-front-img-wrap reading-identity__img reading-flip-hit"
-            role={!isIdentityFace ? undefined : 'button'}
-            tabIndex={!isIdentityFace ? -1 : 0}
-            aria-hidden={!isIdentityFace}
-            aria-label={!isIdentityFace ? undefined : flipLabel}
-            onClick={(e) => {
-              e.stopPropagation()
-              if (isIdentityFace) onFlip()
-            }}
-            onKeyDown={!isIdentityFace ? undefined : onFrontKeyDown}
-          >
-            {showIdentityPlaceholder ? (
-              <DeckImagePlaceholder label="Placeholder title art" cardName={card.name} />
-            ) : (
-              <img
-                src={identityImage}
-                alt=""
-                aria-hidden
-                loading="lazy"
-                onError={() => setIdentityBroken(true)}
-                onLoad={() => setIdentityBroken(false)}
-              />
-            )}
-          </div>
-          <div className="reading-identity__nameplate">
-            <span className="reading-identity__name">{card.name}</span>
-            {card.reversed && <span className="reading-identity__orient">Reversed</span>}
-          </div>
-          {card.reversed && <p className="reversed-mark reversed-mark--identity">REVERSED</p>}
-        </section>
+        </div>
+        <div className="card-viewer-overlay__actions">
+          <button type="button" className="secondary card-viewer-overlay__flip" onClick={onFlip}>
+            Flip card
+          </button>
+          <button type="button" className="secondary card-viewer-overlay__exit" onClick={onExit}>
+            Exit
+          </button>
+        </div>
       </div>
-    </article>
+    </div>
   )
 }
 
-function GrimoirePanel({ detailCard, revealedCards, onOpenCard }) {
+function ExitConfirmDialog({ open, onHomepage, onGoBack, onExit }) {
+  if (!open) return null
+
+  return (
+    <div className="exit-dialog-overlay">
+      <div
+        className="exit-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="exit-dialog-title"
+      >
+        <h2 className="exit-dialog__title" id="exit-dialog-title">
+          Do you want to exit?
+        </h2>
+        <div className="exit-dialog__actions">
+          <button type="button" className="secondary exit-dialog__btn" onClick={onGoBack}>
+            No, go back
+          </button>
+          <button type="button" className="secondary exit-dialog__btn" onClick={onHomepage}>
+            No, take me to homepage
+          </button>
+          <button type="button" className="exit-dialog__btn exit-dialog__btn--exit" onClick={onExit}>
+            Exit
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function GrimoirePanel({ detailCard, revealedCards, onOpenCard, onSelectCard }) {
   if (!detailCard) {
     return (
       <>
         <h2 className="info-panel__title">Your reading</h2>
         <p className="info-panel__empty">
-          Tap a card&apos;s picture to open its meaning. The grimoire follows whichever card is
-          turned.
+          Tap a card&apos;s picture to open it up close, or use <strong>Next</strong> below to walk
+          through each card&apos;s meaning.
         </p>
         <ul className="info-panel__spread-list">
           {revealedCards.map((card, index) => (
@@ -172,7 +268,7 @@ function GrimoirePanel({ detailCard, revealedCards, onOpenCard }) {
               <button
                 type="button"
                 className="info-panel__spread-link"
-                onClick={() => onOpenCard(index)}
+                onClick={() => (onSelectCard ? onSelectCard(index) : onOpenCard(index))}
               >
                 <span className="info-panel__spread-slot">{card.spreadSlot.title}</span>
                 <span className="info-panel__spread-card">
@@ -187,35 +283,37 @@ function GrimoirePanel({ detailCard, revealedCards, onOpenCard }) {
     )
   }
 
-  const drawnBook = detailCard.reversed ? detailCard.reversedBook : detailCard.uprightBook
-  const otherBook = detailCard.reversed ? detailCard.uprightBook : detailCard.reversedBook
-  const drawnLabel = detailCard.reversed ? 'Reversed' : 'Upright'
-  const otherLabel = detailCard.reversed ? 'Upright' : 'Reversed'
-  const shortMeaning = detailCard.reversed
-    ? detailCard.reversedMeaning
-    : detailCard.uprightMeaning
-
   return (
     <>
       <h2 className="info-panel__title">{detailCard.name}</h2>
-      {detailCard.keywords?.length > 0 && (
-        <p className="info-panel__keywords">
-          <span className="info-panel__label">Keywords</span> {detailCard.keywords.join(', ')}
-        </p>
-      )}
-      <p className="info-panel__context">
-        In this reading, the card appears <strong>{detailCard.reversed ? 'reversed' : 'upright'}</strong>{' '}
-        in the <strong>{detailCard.spreadSlot.title}</strong> position.
+      <p className="info-panel__orientation">
+        For this reading, read the &apos;{detailCard.reversed ? 'reversed' : 'upright'}&apos; section.
       </p>
-      {shortMeaning && <p className="info-panel__plain">{shortMeaning}</p>}
-      <h3 className="info-panel__section-head info-panel__section-head--drawn">{drawnLabel}</h3>
-      <p className="info-panel__body">{drawnBook}</p>
-      <details className="info-panel__other">
-        <summary className="info-panel__section-head info-panel__other-summary">{otherLabel}</summary>
-        <p className="info-panel__body">{otherBook}</p>
-      </details>
-      <h3 className="info-panel__section-head">In this position</h3>
-      <p className="info-panel__body">{detailCard.spreadSlot.interpretation}</p>
+      <section className="info-panel__section" aria-labelledby="grimoire-upright-heading">
+        <h3 className="info-panel__section-head" id="grimoire-upright-heading">
+          Upright
+        </h3>
+        <p className="info-panel__body">{readerGuidanceFor(detailCard, false)}</p>
+      </section>
+      <section className="info-panel__section" aria-labelledby="grimoire-reversed-heading">
+        <h3 className="info-panel__section-head" id="grimoire-reversed-heading">
+          Reversed
+        </h3>
+        <p className="info-panel__body">{readerGuidanceFor(detailCard, true)}</p>
+      </section>
+      <section className="info-panel__section" aria-labelledby="grimoire-position-heading">
+        <h3 className="info-panel__section-head" id="grimoire-position-heading">
+          {detailCard.spreadSlot.title}
+        </h3>
+        <p className="info-panel__body">
+          {positionReaderFor(
+            detailCard,
+            detailCard.spreadSlot.key,
+            detailCard.reversed,
+            detailCard.spreadSlot.title,
+          )}
+        </p>
+      </section>
     </>
   )
 }
@@ -223,24 +321,29 @@ function GrimoirePanel({ detailCard, revealedCards, onOpenCard }) {
 function App() {
   const [backImageBroken, setBackImageBroken] = useState(false)
   const [spreadSize, setSpreadSize] = useState(3)
-  const [question, setQuestion] = useState('')
   const [phase, setPhase] = useState('setup')
   const [drawPile, setDrawPile] = useState([])
   const [selectedPileIndexes, setSelectedPileIndexes] = useState([])
   const [revealedCards, setRevealedCards] = useState([])
-  /** Index of the card showing its title side; grimoire + highlight follow this. Only one at a time. */
-  const [flippedReadingIndex, setFlippedReadingIndex] = useState(null)
+  /** Index of the card whose meaning is shown in the grimoire. */
+  const [activeReadingIndex, setActiveReadingIndex] = useState(null)
   const [pickGridExiting, setPickGridExiting] = useState(false)
   const [exitingPickGlobalIndex, setExitingPickGlobalIndex] = useState(null)
   const [shareStatus, setShareStatus] = useState('')
+  const [cardViewer, setCardViewer] = useState(null)
+  const [exitPromptOpen, setExitPromptOpen] = useState(false)
   const pickTimeoutRef = useRef(null)
+  const grimoireRef = useRef(null)
+  const cardViewerRef = useRef(null)
+  const exitPromptOpenRef = useRef(false)
 
   const spreadConfig = spreads[spreadSize]
   const detailCard =
-    phase === 'revealed' && flippedReadingIndex !== null
-      ? revealedCards[flippedReadingIndex]
-      : null
+    phase === 'revealed' && activeReadingIndex !== null ? revealedCards[activeReadingIndex] : null
   const isLanding = phase === 'setup'
+
+  cardViewerRef.current = cardViewer
+  exitPromptOpenRef.current = exitPromptOpen
 
   const picksNeeded = spreadSize
   const picksDone = selectedPileIndexes.length === picksNeeded
@@ -252,13 +355,50 @@ function App() {
     }
   }
 
+  const openCardViewer = (index, face = 'front') => {
+    setActiveReadingIndex(index)
+    setCardViewer({
+      card: revealedCards[index],
+      face,
+    })
+  }
+
+  const selectReadingCard = (index) => {
+    setActiveReadingIndex(index)
+    setCardViewer(null)
+  }
+
+  const goToNextReadingCard = () => {
+    if (!revealedCards.length) return
+    const nextIndex =
+      activeReadingIndex === null ? 0 : (activeReadingIndex + 1) % revealedCards.length
+    selectReadingCard(nextIndex)
+    if (typeof grimoireRef.current?.scrollIntoView === 'function') {
+      grimoireRef.current.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        block: 'nearest',
+      })
+    }
+  }
+
+  const closeCardViewer = () => {
+    setCardViewer(null)
+  }
+
+  const flipCardViewer = () => {
+    setCardViewer((current) =>
+      current ? { ...current, face: current.face === 'front' ? 'identity' : 'front' } : null,
+    )
+  }
+
   const resetToLanding = () => {
     clearPickTimeout()
+    setCardViewer(null)
     setPhase('setup')
     setDrawPile([])
     setSelectedPileIndexes([])
     setRevealedCards([])
-    setFlippedReadingIndex(null)
+    setActiveReadingIndex(null)
     setPickGridExiting(false)
     setExitingPickGlobalIndex(null)
     setBackImageBroken(false)
@@ -271,7 +411,48 @@ function App() {
     if (ok) resetToLanding()
   }
 
+  const openExitPrompt = () => setExitPromptOpen(true)
+
+  const handleExitGoBack = () => {
+    setExitPromptOpen(false)
+  }
+
+  const handleExitHomepage = () => {
+    setExitPromptOpen(false)
+    resetToLanding()
+  }
+
+  const handleExitApp = () => {
+    setExitPromptOpen(false)
+    void exitApplication()
+  }
+
   useEffect(() => () => clearPickTimeout(), [])
+
+  useEffect(() => {
+    if (!isNativeApp()) return undefined
+
+    let listener
+    const setup = async () => {
+      const { App } = await import('@capacitor/app')
+      listener = await App.addListener('backButton', () => {
+        if (cardViewerRef.current) {
+          setCardViewer(null)
+          return
+        }
+        if (exitPromptOpenRef.current) {
+          setExitPromptOpen(false)
+          return
+        }
+        setExitPromptOpen(true)
+      })
+    }
+
+    void setup()
+    return () => {
+      void listener?.remove()
+    }
+  }, [])
 
   useEffect(() => {
     if (phase !== 'shuffling') return undefined
@@ -290,7 +471,7 @@ function App() {
   }, [shareStatus])
 
   const copyReading = async () => {
-    const text = formatReadingShareText(revealedCards, question)
+    const text = formatReadingShareText(revealedCards)
     try {
       await copyToClipboard(text)
       setShareStatus('Copied')
@@ -317,11 +498,12 @@ function App() {
           <span className="session-top__spacer" aria-hidden="true" />
           <header className="hero hero--compact session-top__hero">
             <h1 className="hero__title">Digital Fae Tarot Deck</h1>
-            <p className="hero__tagline hero__tagline--muted">
-              {question.trim() ? question.trim() : 'The cards are cast'}
-            </p>
+            <p className="hero__tagline hero__tagline--muted">The cards are cast</p>
           </header>
           <div className="session-bar">
+            <button type="button" className="secondary btn-exit" onClick={openExitPrompt}>
+              Exit
+            </button>
             <button type="button" className="secondary btn-reset" onClick={requestNewReading}>
               New reading
             </button>
@@ -345,18 +527,6 @@ function App() {
                 Reading layout
               </h2>
               <p className="spread-chooser__sub">How many doors do you open?</p>
-              <label className="question-field">
-                <span className="question-field__label">Optional question</span>
-                <input
-                  type="text"
-                  className="question-field__input"
-                  name="reading-question"
-                  maxLength={160}
-                  placeholder="What do you want the cards to speak to?"
-                  value={question}
-                  onChange={(e) => setQuestion(e.target.value)}
-                />
-              </label>
               <div
                 className="spread-chooser__options"
                 role="radiogroup"
@@ -403,7 +573,7 @@ function App() {
                   setPhase('shuffling')
                   setSelectedPileIndexes([])
                   setRevealedCards([])
-                  setFlippedReadingIndex(null)
+                  setActiveReadingIndex(null)
                   setPickGridExiting(false)
                   setExitingPickGlobalIndex(null)
                   setDrawPile([])
@@ -521,12 +691,14 @@ function App() {
                           setExitingPickGlobalIndex(null)
                           setPickGridExiting(false)
                           if (nextSelections.length === picksNeeded) {
-                            const chosen = nextSelections.map((pileIndex, slotIdx) => ({
-                              ...drawPile[pileIndex],
-                              spreadSlot: spreadConfig[slotIdx],
-                            }))
+                            const chosen = assignSpreadOrientations(
+                              nextSelections.map((pileIndex, slotIdx) => ({
+                                ...drawPile[pileIndex],
+                                spreadSlot: spreadConfig[slotIdx],
+                              })),
+                            )
                             setRevealedCards(chosen)
-                            setFlippedReadingIndex(null)
+                            setActiveReadingIndex(null)
                             setPhase('revealed')
                           }
                         }, delay)
@@ -551,9 +723,9 @@ function App() {
           <div className="reading-spread">
             <div className="reading-toolbar">
               <p className="reading-hint">
-                <strong>Tap the card picture</strong> to turn it — story art on one side,{' '}
-                <strong>name and orientation</strong> on the other. Only one card stays turned; the
-                grimoire always matches the turned card.
+                <strong>Tap the card picture</strong> to open it up close. Use <strong>Flip card</strong>{' '}
+                to see the name side, and <strong>Exit</strong> when you&apos;re done. The grimoire
+                follows whichever card you open.
               </p>
               <button type="button" className="secondary btn-share" onClick={copyReading}>
                 {shareStatus === 'Copied' ? 'Copied' : 'Copy reading'}
@@ -561,7 +733,7 @@ function App() {
             </div>
             <div className={`spread-layout ${spreadLayoutClass[spreadSize]}`}>
               {revealedCards.map((card, index) => {
-                const isFlipped = flippedReadingIndex === index
+                const isActive = activeReadingIndex === index
                 return (
                   <div
                     className={`spread-slot spread-slot--deal spread-slot--${card.spreadSlot.key}`}
@@ -575,11 +747,8 @@ function App() {
                     <ReadingCard
                       key={`${card.id}-${index}`}
                       card={card}
-                      isIdentityFace={isFlipped}
-                      isSelected={isFlipped}
-                      onFlip={() =>
-                        setFlippedReadingIndex((current) => (current === index ? null : index))
-                      }
+                      isSelected={isActive}
+                      onOpenPicture={() => openCardViewer(index, 'front')}
                     />
                   </div>
                 )
@@ -588,7 +757,8 @@ function App() {
           </div>
 
           <aside
-            key={flippedReadingIndex ?? 'none'}
+            ref={grimoireRef}
+            key={activeReadingIndex ?? 'none'}
             role="complementary"
             aria-label="Card meaning"
             className="info-panel info-panel--live info-panel--guidebook"
@@ -597,11 +767,37 @@ function App() {
             <GrimoirePanel
               detailCard={detailCard}
               revealedCards={revealedCards}
-              onOpenCard={setFlippedReadingIndex}
+              onOpenCard={(index) => openCardViewer(index, 'front')}
+              onSelectCard={selectReadingCard}
             />
+            <div className="info-panel__nav">
+              <button
+                type="button"
+                className="info-panel__next"
+                onClick={goToNextReadingCard}
+                aria-label={
+                  activeReadingIndex === null
+                    ? 'Next card meaning'
+                    : `Next card meaning (${((activeReadingIndex + 1) % revealedCards.length) + 1} of ${revealedCards.length})`
+                }
+              >
+                Next
+              </button>
+            </div>
           </aside>
         </section>
       )}
+
+      {cardViewer && (
+        <CardViewerModal viewer={cardViewer} onFlip={flipCardViewer} onExit={closeCardViewer} />
+      )}
+
+      <ExitConfirmDialog
+        open={exitPromptOpen}
+        onHomepage={handleExitHomepage}
+        onGoBack={handleExitGoBack}
+        onExit={handleExitApp}
+      />
     </main>
   )
 }
